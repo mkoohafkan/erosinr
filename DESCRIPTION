@@ -1,0 +1,13 @@
+Package: erosinr
+Type: Package
+Title: EROS in R
+Version: 0.1
+Date: 2026-12-02
+Authors@R: c(person("Michael", "Koohafkan", role = c("aut", "cre"),
+                    email = "michael.koohafkan@gmail.com"))
+Description: More about what it does (maybe more than one line).
+License: What license is it under?
+Imports:
+       jsonlite,
+       httr2,
+       purrr
