@@ -1,13 +1,11 @@
 Package: erosinr
-Type: Package
-Title: EROS in R
-Version: 0.1
-Date: 2026-12-02
-Authors@R: c(person("Michael", "Koohafkan", role = c("aut", "cre"),
-                    email = "michael.koohafkan@gmail.com"))
-Description: More about what it does (maybe more than one line).
-License: What license is it under?
-Imports:
-       jsonlite,
-       httr2,
-       purrr
+Title: What the Package Does (One Line, Title Case)
+Version: 0.0.0.9000
+Authors@R: 
+    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
+Description: What the package does (one paragraph).
+License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
+    license
+Config/roxygen2/version: 8.1.1
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
