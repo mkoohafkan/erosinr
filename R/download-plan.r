@@ -3,7 +3,7 @@
 #' Internal constructor for creating an `m2m_download_plan` object to manage
 #' the lifecycle of file transfers.
 #'
-#' @param ready List of ready [download_job()] objects.
+#' @param ready List of ready [m2m_download_job()] objects.
 #' @param pending List of pending download record lists.
 #' @param completed List of completed job record lists.
 #' @param label Optional character scalar tracking label or identifier.
@@ -123,7 +123,12 @@ print.m2m_download_plan <- function(x, ...) {
 #'
 #' @return A list with elements `download_id`, `request`, and `path`.
 #' @export
-download_job <- function(url, filename, config, download_id = NULL) {
+m2m_download_job <- function(
+  url,
+  filename,
+  config,
+  download_id = NULL
+) {
   url <- nonempty_string(url, "Download URL")
   filename <- nonempty_string(filename, "Download filename")
   download_dir <- nonempty_string(

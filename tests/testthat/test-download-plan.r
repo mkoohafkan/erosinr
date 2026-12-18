@@ -14,8 +14,12 @@ test_that("m2m_plan_complete separates active file transfers from failures", {
   writeChar("data_content", tmp_file)
   filename <- basename(tmp_file)
 
-  job_ok <- download_job("https://example.com/ok.zip", filename, cfg)
-  job_failed <- download_job(
+  job_ok <- m2m_download_job(
+    "https://example.com/ok.zip",
+    filename,
+    cfg
+  )
+  job_failed <- m2m_download_job(
     "https://example.com/failed.zip",
     "not_on_disk.zip",
     cfg
@@ -53,7 +57,7 @@ test_that("m2m_plan_reconcile moves verified paths to completed", {
   file.create(tmp_file)
   filename <- basename(tmp_file)
 
-  job <- download_job("https://example.com/file.zip", filename, cfg)
+  job <- m2m_download_job("https://example.com/file.zip", filename, cfg)
   plan <- new_download_plan(
     ready = list(job),
     pending = list(),

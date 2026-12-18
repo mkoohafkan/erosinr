@@ -369,7 +369,7 @@ build_download_filenames <- function(downloads, products) {
   filenames
 }
 
-#' Convert ready M2M download records into download_job() entries
+#' Convert ready M2M download records into m2m_download_job() entries
 #' @noRd
 plan_ready_downloads <- function(downloads, products, config) {
   if (length(downloads) == 0L) {
@@ -382,7 +382,7 @@ plan_ready_downloads <- function(downloads, products, config) {
   filenames <- build_download_filenames(downloads, products)
 
   purrr::map2(downloads, filenames, function(download, filename) {
-    download_job(
+    m2m_download_job(
       url = download[["url"]],
       filename = filename,
       config = config,
