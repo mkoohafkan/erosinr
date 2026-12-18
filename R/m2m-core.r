@@ -71,7 +71,7 @@ m2m_login <- function(config = m2m_config()) {
   m2m_request(
     endpoint = "login-token",
     body = list(
-      username = ers_username(),
+      username = m2m_username(),
       token = m2m_token(),
       catalogId = "EE"
     ),

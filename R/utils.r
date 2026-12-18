@@ -24,7 +24,7 @@ is_nonneg_int <- function(x) {
 
 #' Read the USGS ERS username from the environment
 #' @noRd
-ers_username <- function() {
+m2m_username <- function() {
   nonempty_string(Sys.getenv("USGS_M2M_USERNAME"), "USGS_M2M_USERNAME")
 }
 

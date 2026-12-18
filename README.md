@@ -17,7 +17,7 @@ Access to the USGS M2M API requires credentials from the [USGS Earth Resources O
 Set the following environment variables in your `.Renviron` file (`usethis::edit_r_environ()`):
 
 ```sh
-USGS_M2M_USERNAME="your_ers_username"
+USGS_M2M_USERNAME="your_m2m_username"
 USGS_M2M_TOKEN="your_64_character_application_token"
 ```
 
