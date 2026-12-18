@@ -60,7 +60,11 @@ m2m_download_options <- function(
 #'
 #' @return A list of selected product option records.
 #' @export
-m2m_select_products <- function(resp, product_name = NULL, product_id = NULL) {
+m2m_select_products <- function(
+  resp,
+  product_name = NULL,
+  product_id = NULL
+) {
   if (is.null(product_name) && is.null(product_id)) {
     stop("Supply product_name or product_id.", call. = FALSE)
   }
@@ -75,7 +79,7 @@ m2m_select_products <- function(resp, product_name = NULL, product_id = NULL) {
   products <- purrr::keep(m2m_data(resp), function(option) {
     isTRUE(option[["available"]]) &&
       (is.null(product_name) ||
-         identical(option[["productName"]], product_name)) &&
+        identical(option[["productName"]], product_name)) &&
       (is.null(product_id) || identical(option[["id"]], product_id))
   })
 
@@ -141,7 +145,11 @@ m2m_request_downloads <- function(
 #'
 #' @return An [httr2::request()] object.
 #' @export
-m2m_retrieve_downloads <- function(session, label, config = m2m_config()) {
+m2m_retrieve_downloads <- function(
+  session,
+  label,
+  config = m2m_config()
+) {
   m2m_request(
     endpoint = "download-retrieve",
     body = list(label = nonempty_string(label, "label")),
@@ -157,19 +165,32 @@ m2m_retrieve_downloads <- function(session, label, config = m2m_config()) {
 #' @param resp An `httr2_response` from `download-request`.
 #' @param products Selected product records from [m2m_select_products()].
 #' @param config Configuration object from [m2m_config()].
+#' @param label Optional character scalar tracking label or identifier.
+
 #'
-#' @return A `usgs_download_plan` object with `service = "m2m"`.
+#' @return A `m2m_download_plan` object with `service = "m2m"`.
 #' @export
-m2m_download_plan <- function(resp, products, config = m2m_config()) {
+m2m_download_plan <- function(
+  resp,
+  products,
+  config = m2m_config(),
+  label = NULL
+) {
   data <- m2m_data(resp)
   pending <- data[["preparingDownloads"]]
-  if (is.null(pending)) pending <- list()
+  if (is.null(pending)) {
+    pending <- list()
+  }
 
   new_download_plan(
-    service = "m2m",
-    ready = plan_ready_downloads(data[["availableDownloads"]], products, config),
+    ready = plan_ready_downloads(
+      data[["availableDownloads"]],
+      products,
+      config
+    ),
     pending = pending,
-    completed = list()
+    completed = list(),
+    label = label
   )
 }
 
@@ -177,18 +198,25 @@ m2m_download_plan <- function(resp, products, config = m2m_config()) {
 #'
 #' Moves newly available downloads from `pending` to `ready`.
 #'
-#' @param plan A `usgs_download_plan` object created by [m2m_download_plan()].
+#' @param plan A `m2m_download_plan` object created by [m2m_download_plan()].
 #' @param resp An `httr2_response` from `download-retrieve`.
 #' @param products Selected product records from [m2m_select_products()].
 #' @param config Configuration object from [m2m_config()].
 #'
-#' @return An updated `usgs_download_plan` object.
+#' @return An updated `m2m_download_plan` object.
 #' @export
-m2m_recheck_downloads <- function(plan, resp, products, config = m2m_config()) {
-  validate_download_plan(plan, service = "m2m")
+m2m_recheck_downloads <- function(
+  plan,
+  resp,
+  products,
+  config = m2m_config()
+) {
+  validate_download_plan(plan)
 
   available <- m2m_data(resp)[["available"]]
-  if (length(plan$pending) == 0L || length(available) == 0L) return(plan)
+  if (length(plan$pending) == 0L || length(available) == 0L) {
+    return(plan)
+  }
 
   extract_download_ids <- function(records) {
     purrr::map_chr(records, function(record) {
@@ -203,15 +231,21 @@ m2m_recheck_downloads <- function(plan, resp, products, config = m2m_config()) {
   pending_ids <- extract_download_ids(plan$pending)
   available_ids <- extract_download_ids(available)
 
-  if (anyDuplicated(pending_ids) ||
-      anyDuplicated(available_ids[available_ids %in% pending_ids])) {
-    stop("Duplicate downloadId in pending or matching ready records.",
-         call. = FALSE)
+  if (
+    anyDuplicated(pending_ids) ||
+      anyDuplicated(available_ids[available_ids %in% pending_ids])
+  ) {
+    stop(
+      "Duplicate downloadId in pending or matching ready records.",
+      call. = FALSE
+    )
   }
 
   indices <- match(pending_ids, available_ids)
   is_ready <- !is.na(indices)
-  if (!any(is_ready)) return(plan)
+  if (!any(is_ready)) {
+    return(plan)
+  }
 
   ready_records <- purrr::map(which(is_ready), function(i) {
     record <- available[[indices[[i]]]]
@@ -221,8 +255,13 @@ m2m_recheck_downloads <- function(plan, resp, products, config = m2m_config()) {
       old <- original[[field]]
       new <- record[[field]]
       if (!is.null(old) && !is.null(new) && !identical(old, new)) {
-        stop("Conflicting ", field, " for downloadId ", pending_ids[[i]],
-             call. = FALSE)
+        stop(
+          "Conflicting ",
+          field,
+          " for downloadId ",
+          pending_ids[[i]],
+          call. = FALSE
+        )
       }
       if (!(field %in% names(record)) && !is.null(old)) {
         record[[field]] <- old
@@ -251,14 +290,19 @@ get_download_extension <- function(product) {
     return(".zip")
   }
 
-  stop("No filename extension defined for download system: ", system,
-       call. = FALSE)
+  stop(
+    "No filename extension defined for download system: ",
+    system,
+    call. = FALSE
+  )
 }
 
 #' Derive and validate unique filenames for ready M2M downloads
 #' @noRd
 build_download_filenames <- function(downloads, products) {
-  if (length(downloads) == 0L) return(character())
+  if (length(downloads) == 0L) {
+    return(character())
+  }
 
   product_entity_ids <- purrr::map_chr(products, function(product) {
     nonempty_string(product[["entityId"]], "Selected product entityId")
@@ -274,7 +318,10 @@ build_download_filenames <- function(downloads, products) {
     nonempty_string(download[["entityId"]], "Download entityId")
   })
   if (anyDuplicated(download_entity_ids)) {
-    stop("Ready download records must have unique entityIds.", call. = FALSE)
+    stop(
+      "Ready download records must have unique entityIds.",
+      call. = FALSE
+    )
   }
 
   indices <- match(download_entity_ids, product_entity_ids)
@@ -291,7 +338,10 @@ build_download_filenames <- function(downloads, products) {
     product <- products[[indices[[i]]]]
 
     if ("productId" %in% names(download)) {
-      returned_id <- nonempty_string(download[["productId"]], "Download productId")
+      returned_id <- nonempty_string(
+        download[["productId"]],
+        "Download productId"
+      )
       if (!identical(returned_id, product_ids[[indices[[i]]]])) {
         stop(
           "Download productId does not match selected product for entityId: ",
@@ -310,8 +360,10 @@ build_download_filenames <- function(downloads, products) {
   })
 
   if (anyDuplicated(tolower(filenames))) {
-    stop("Download filenames collide when compared case-insensitively.",
-         call. = FALSE)
+    stop(
+      "Download filenames collide when compared case-insensitively.",
+      call. = FALSE
+    )
   }
 
   filenames
@@ -320,8 +372,12 @@ build_download_filenames <- function(downloads, products) {
 #' Convert ready M2M download records into download_job() entries
 #' @noRd
 plan_ready_downloads <- function(downloads, products, config) {
-  if (length(downloads) == 0L) return(list())
-  if (!is.null(downloads[["url"]])) downloads <- list(downloads)
+  if (length(downloads) == 0L) {
+    return(list())
+  }
+  if (!is.null(downloads[["url"]])) {
+    downloads <- list(downloads)
+  }
 
   filenames <- build_download_filenames(downloads, products)
 

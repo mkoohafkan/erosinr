@@ -1,48 +1,113 @@
-#' Construct a download plan object
+#' Construct an M2M download plan object
+#'
+#' Internal constructor for creating an `m2m_download_plan` object to manage
+#' the lifecycle of file transfers.
+#'
+#' @param ready List of ready [download_job()] objects.
+#' @param pending List of pending download record lists.
+#' @param completed List of completed job record lists.
+#' @param label Optional character scalar tracking label or identifier.
+#'
+#' @return An object of class `m2m_download_plan`.
 #' @noRd
 new_download_plan <- function(
-  service,
   ready = list(),
   pending = list(),
   completed = list(),
-  order_id = NULL
+  label = NULL
 ) {
   plan <- list(
-    service = nonempty_string(service, "service"),
     ready = ready,
     pending = pending,
     completed = completed
   )
-  if (!is.null(order_id)) {
-    plan$order_id <- nonempty_string(order_id, "order_id")
+  if (!is.null(label)) {
+    plan$label <- nonempty_string(label, "label")
   }
-  structure(plan, class = "usgs_download_plan")
+  plan <- structure(plan, class = "m2m_download_plan")
+  validate_download_plan(plan)
 }
 
-#' Validate a download plan object
+#' Validate an M2M download plan object
+#'
+#' Performs minimal structural validation on an `m2m_download_plan` object:
+#' confirms class inheritance, list structure, and presence of queue lists.
+#'
+#' @param plan An object to validate.
+#'
+#' @return The validated `plan` object, invisibly.
 #' @noRd
-validate_download_plan <- function(plan, service = NULL) {
-  if (!inherits(plan, "usgs_download_plan")) {
-    stop("plan must be a 'usgs_download_plan' object.", call. = FALSE)
+validate_download_plan <- function(plan) {
+  if (!inherits(plan, "m2m_download_plan") || !is.list(plan)) {
+    stop(
+      "plan must be an 'm2m_download_plan' list object.",
+      call. = FALSE
+    )
   }
-  if (!is.null(service) && !identical(plan$service, service)) {
-    stop("Expected a ", service, " download plan, got '", plan$service, "'.",
-         call. = FALSE)
+
+  required_queues <- c("ready", "pending", "completed")
+  if (!all(required_queues %in% names(plan))) {
+    missing_queues <- setdiff(required_queues, names(plan))
+    stop(
+      "Download plan is missing required fields: ",
+      paste(missing_queues, collapse = ", "),
+      call. = FALSE
+    )
   }
+
+  for (field in required_queues) {
+    if (!is.list(plan[[field]])) {
+      stop(
+        "Download plan queue '",
+        field,
+        "' must be a list.",
+        call. = FALSE
+      )
+    }
+  }
+
   invisible(plan)
 }
 
+#' Format an M2M download plan
+#'
+#' Converts an `m2m_download_plan` object into a character vector suitable
+#' for printing and logging.
+#'
+#' @param x An object of class `m2m_download_plan`.
+#' @param ... Unused.
+#'
+#' @return A character vector.
 #' @export
-print.usgs_download_plan <- function(x, ...) {
-  header <- paste0("<usgs_download_plan [", x$service, "]>")
-  if (!is.null(x$order_id)) {
-    header <- paste0(header, " order_id: ", x$order_id)
+format.m2m_download_plan <- function(x, ...) {
+  id_tag <- x$label %||% x$order_id
+
+  header <- if (!is.null(id_tag) && nzchar(trimws(id_tag))) {
+    sprintf("<m2m_download_plan [%s]>", id_tag)
+  } else {
+    "<m2m_download_plan>"
   }
-  cat(header, "\n", sep = "")
-  cat(sprintf(
-    "  ready: %d | pending: %d | completed: %d\n",
-    length(x$ready), length(x$pending), length(x$completed)
-  ))
+
+  status_line <- sprintf(
+    "  ready: %d | pending: %d | completed: %d",
+    length(x$ready),
+    length(x$pending),
+    length(x$completed)
+  )
+
+  c(header, status_line)
+}
+
+#' Print an M2M download plan
+#'
+#' @param x An object of class `m2m_download_plan`.
+#' @param ... Arguments passed to [format.m2m_download_plan()].
+#'
+#' @return The input object `x`, invisibly.
+#' @export
+print.m2m_download_plan <- function(x, ...) {
+  cat(format(x, ...), sep = "\n")
+  cat("\n")
   invisible(x)
 }
 
@@ -53,51 +118,60 @@ print.usgs_download_plan <- function(x, ...) {
 #'
 #' @param url Direct download URL.
 #' @param filename Plain destination filename (no directory separators).
-#' @param config Configuration object from [m2m_config()] or [espa_config()].
-#' @param download_id Optional service-specific download or item identifier.
+#' @param config Configuration object from [m2m_config()].
+#' @param download_id Optional download identifier.
 #'
 #' @return A list with elements `download_id`, `request`, and `path`.
 #' @export
 download_job <- function(url, filename, config, download_id = NULL) {
   url <- nonempty_string(url, "Download URL")
   filename <- nonempty_string(filename, "Download filename")
-  download_dir <- nonempty_string(config[["download_dir"]], "config$download_dir")
+  download_dir <- nonempty_string(
+    config[["download_dir"]],
+    "config$download_dir"
+  )
 
-  if (filename %in% c(".", "..") ||
+  if (
+    filename %in%
+      c(".", "..") ||
       grepl("/", filename, fixed = TRUE) ||
       grepl("\\", filename, fixed = TRUE) ||
-      grepl(":", filename, fixed = TRUE)) {
+      grepl(":", filename, fixed = TRUE)
+  ) {
     stop("Download filenames must be plain filenames.", call. = FALSE)
   }
 
   list(
     download_id = download_id,
-    request = httr2::request(url) |> httr2::req_user_agent(config$user_agent),
+    request = httr2::request(url) |>
+      httr2::req_user_agent(config$user_agent),
     path = file.path(download_dir, filename)
   )
 }
 
 #' Record completed file transfers in a download plan
 #'
-#' Pass every transfer result (including error objects from
-#' [httr2::req_perform_parallel()]) in the original `plan$ready` job order.
-#' Verifies HTTP 200 status and a non-empty regular file on disk, not archive
-#' integrity.
+#' Checks transfer responses in the original `plan$ready` job order.
+#' Verifies HTTP 200 status and that a non-empty regular file exists on disk.
 #'
-#' @param plan A `usgs_download_plan` object.
+#' @param plan An `m2m_download_plan` object.
 #' @param responses List of transfer results matching `plan$ready` in order.
 #'
-#' @return An updated `usgs_download_plan` object.
+#' @return An updated `m2m_download_plan` object.
 #' @export
 check_completed_downloads <- function(plan, responses) {
   validate_download_plan(plan)
   jobs <- plan$ready
 
   if (length(responses) != length(jobs)) {
-    stop("Supply one result per ready job, in the original job order.",
-         call. = FALSE)
+    stop(
+      "Supply one result per ready job, in the original job order.",
+      call. = FALSE
+    )
   }
-  if (length(jobs) == 0L) return(plan)
+  if (length(jobs) == 0L) {
+    return(plan)
+  }
 
   paths <- purrr::map_chr(jobs, "path")
   files <- file.info(paths)
@@ -119,30 +193,35 @@ check_completed_downloads <- function(plan, responses) {
 
   plan$completed <- c(plan$completed, completed)
   plan$ready <- jobs[!succeeded]
-  plan
+  validate_download_plan(plan)
 }
 
 #' Reconcile independently verified files already on disk
 #'
-#' Moves ready jobs to `completed` only when the caller has independently
-#' verified the final file paths; file existence alone is not sufficient
-#' verification.
+#' Moves ready jobs to `completed` when the caller has independently
+#' verified the final file paths.
 #'
-#' @param plan A `usgs_download_plan` object.
+#' @param plan An `m2m_download_plan` object.
 #' @param verified_paths Character vector of existing, verified file paths.
 #'
-#' @return An updated `usgs_download_plan` object.
+#' @return An updated `m2m_download_plan` object.
 #' @export
 reconcile_existing_downloads <- function(plan, verified_paths) {
   validate_download_plan(plan)
 
-  verified_paths <- normalizePath(verified_paths, mustWork = TRUE, winslash = "/")
+  verified_paths <- normalizePath(
+    verified_paths,
+    mustWork = TRUE,
+    winslash = "/"
+  )
   ready_paths <- purrr::map_chr(plan$ready, function(job) {
     normalizePath(job[["path"]], mustWork = FALSE, winslash = "/")
   })
 
   move <- ready_paths %in% verified_paths
-  if (!any(move)) return(plan)
+  if (!any(move)) {
+    return(plan)
+  }
 
   completed <- purrr::map(which(move), function(i) {
     job <- plan$ready[[i]]
@@ -153,5 +232,5 @@ reconcile_existing_downloads <- function(plan, verified_paths) {
 
   plan$completed <- c(plan$completed, completed)
   plan$ready <- plan$ready[!move]
-  plan
+  validate_download_plan(plan)
 }
