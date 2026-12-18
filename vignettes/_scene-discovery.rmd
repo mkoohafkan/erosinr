@@ -1,0 +1,233 @@
+---
+title: "Scene Discovery and Download Planning with erosinr"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Scene Discovery and Download Planning with erosinr}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+This vignette demonstrates the core workflow for discovering satellite scenes and managing product downloads using `erosinr` and the USGS Machine-to-Machine (M2M) API.
+
+The workflow follows a Sans-I/O pattern: functions construct `httr2` request objects and parse response structures, leaving execution (`req_perform()`) in the user's control.
+
+---
+
+## 1. Prerequisites and Authentication
+
+Load `erosinr` and its core dependencies:
+
+```{r}
+library(erosinr)
+library(httr2)
+library(terra)
+```
+
+Authentication relies on credentials stored in your environment (typically set in your `.Renviron` file):
+
+```bash
+USGS_ERS_USERNAME=your_username
+USGS_M2M_TOKEN=your_64_character_application_token
+```
+
+Initialize your configuration object and obtain a session token:
+
+```{r}
+# Define configuration with project-specific settings using a temporary directory
+cfg <- m2m_config(
+  download_dir = file.path(tempdir(), "landsat_bundles"),
+  user_agent = "erosinr-quickstart"
+)
+
+# Authenticate against the login-token endpoint
+session <- m2m_login(cfg) |>
+  req_perform() |>
+  m2m_data()
+```
+
+The resulting `session` token is retained in memory and passed explicitly to downstream request builders.
+
+---
+
+## 2. Defining an Area of Interest and Searching Scenes
+
+Define your spatial extent using `terra` and extract the coordinates required by the M2M search schema:
+
+```{r}
+# Bounding polygon for Hood River, OR
+aoi_vect <- terra::as.polygons(
+  terra::ext(-121.515, -121.498, 45.711, 45.724),
+  crs = "EPSG:4326"
+)
+
+aoi_geom <- list(type = "Polygon", coordinates = list(terra::crds(aoi_vect)))
+
+# Build and execute a paginated scene search
+# For this demo, we constrain to a narrow two-week window and page_size = 3
+scene_pages <- m2m_search_scenes(
+  session = session,
+  aoi_geometry = aoi_geom,
+  dataset_name = "landsat_ot_c2_l2",
+  start_date = "2024-08-01",
+  end_date = "2024-08-15",
+  max_cloud = 10,
+  page_size = 3L,
+  config = cfg
+) |>
+  req_perform_iterative(next_req = m2m_next_scene_req, max_reqs = 1L)
+
+# Extract discovered scene records
+records <- purrr::list_flatten(purrr::map(scene_pages, m2m_scene_records))
+scene_ids <- purrr::map_chr(records, "displayId")
+print(scene_ids)
+```
+
+---
+
+## 3. Product Selection
+
+After discovering candidate scenes, query M2M for available download packages and select the desired product:
+
+```{r}
+# Query available download options for all discovered scenes
+opts_resp <- m2m_download_options(
+  session = session,
+  scene_responses = scene_pages,
+  dataset_name = "landsat_ot_c2_l2",
+  config = cfg
+) |>
+  req_perform()
+
+# Select the complete Level-2 Product Bundle
+selected_products <- m2m_select_products(
+  opts_resp,
+  product_name = "Landsat Collection 2 Level-2 Product Bundle"
+)
+```
+
+`m2m_select_products()` ensures exactly one unique product entry per scene entity ID and validates that each selected product is marked available by the server.
+
+---
+
+## 4. Managing the Download Plan
+
+`erosinr` uses an S3 class, ``, to track files across three lifecycle states:
+
+* `ready`: Items with direct URLs and destination file paths prepared for transfer.
+* `pending`: Items queued by USGS (`preparingDownloads`) that require polling before URLs become available.
+* `completed`: Verified files present on disk.
+
+### Initializing the Plan
+
+Submit the download request and parse the response into a plan:
+
+```{r}
+dl_req <- m2m_request_downloads(
+  session = session,
+  products = selected_products,
+  label = "hood-river-quickstart",
+  config = cfg
+)
+dl_resp <- req_perform(dl_req)
+
+plan <- m2m_download_plan(dl_resp, selected_products, config = cfg)
+print(plan)
+```
+
+### Inspecting Download Jobs
+
+Each entry in `plan$ready` contains an unauthenticated `httr2_request`, destination file path, and product identifier:
+
+```{r}
+str(plan$ready[[1L]])
+```
+
+Because these job requests are unauthenticated file requests (separate from M2M API requests), they can be passed directly to standard transfer utilities (such as `req_perform()` or `req_perform_parallel()`) in any downstream workflow or workflow management framework.
+
+### Reconciling Existing Local Files
+
+To avoid redundant downloads, reconcile the plan against any matching files already verified on disk:
+
+```{r}
+existing_files <- list.files(
+  cfg$download_dir,
+  pattern = "\\.(tar|zip)$",
+  full.names = TRUE
+)
+
+if (length(existing_files) > 0L) {
+  plan <- reconcile_existing_downloads(plan, existing_files)
+  print(plan)
+}
+```
+
+Verified files are automatically moved from `ready` to `completed`.
+
+### Polling Pending Downloads
+
+If any products return in `plan$pending`, poll using `m2m_retrieve_downloads()` until they become ready:
+
+```{r}
+if (length(plan$pending) > 0L) {
+  retrieve_resp <- m2m_retrieve_downloads(
+    session = session,
+    label = "hood-river-quickstart",
+    config = cfg
+  ) |>
+    req_perform()
+
+  plan <- m2m_recheck_downloads(plan, retrieve_resp, selected_products, config = cfg)
+}
+```
+
+### Executing and Verifying Downloads
+
+Execute the ready requests to download the files to disk, then verify the transfers:
+
+```{r}
+dir.create(cfg$download_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Execute each ready download job to its destination path
+responses <- purrr::map(plan$ready, function(job) {
+  req_perform(job$request, path = job$path)
+})
+
+# check_completed_downloads() validates HTTP 200 status and non-empty file size
+plan <- check_completed_downloads(plan, responses)
+print(plan)
+```
+
+Successful downloads transition to `completed`, while any failed jobs remain in `ready` for subsequent retries.
+
+---
+
+## 5. Ending the Session
+
+Close the authenticated session when tasks are complete:
+
+```{r}
+m2m_logout(session, cfg) |>
+  req_perform()
+```
+
+---
+
+## Summary of Core Functions
+
+| Function | Role |
+| :--- | :--- |
+| `m2m_config()` | Defines API base URLs, local download paths, and client headers. |
+| `m2m_login()` / `m2m_logout()` | Manages session lifecycle. |
+| `m2m_search_scenes()` / `m2m_next_scene_req()` | Handles paginated scene discovery over spatial and temporal filters. |
+| `m2m_download_options()` / `m2m_select_products()` | Discovers and filters available product archives. |
+| `m2m_download_plan()` | Initializes the download tracking plan (`ready`, `pending`, `completed`). |
+| `reconcile_existing_downloads()` | Updates plan status using verified files already present on disk. |
+| `m2m_retrieve_downloads()` / `m2m_recheck_downloads()` | Polls and updates queued or preparing items. |
+| `check_completed_downloads()` | Validates completed downloads and updates queue states. |

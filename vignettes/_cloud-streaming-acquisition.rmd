@@ -1,6 +1,5 @@
 ---
 title: "Cloud-Native Landsat Acquisition: Streaming Cloud-Optimized GeoTIFFs"
-author: "erosinr package vignette"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Cloud-Native Landsat Acquisition: Streaming Cloud-Optimized GeoTIFFs}
