@@ -205,7 +205,7 @@ m2m_download_plan <- function(
 #'
 #' @return An updated `m2m_download_plan` object.
 #' @export
-m2m_recheck_downloads <- function(
+m2m_plan_update <- function(
   plan,
   resp,
   products,

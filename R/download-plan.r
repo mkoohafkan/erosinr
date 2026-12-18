@@ -159,7 +159,7 @@ download_job <- function(url, filename, config, download_id = NULL) {
 #'
 #' @return An updated `m2m_download_plan` object.
 #' @export
-check_completed_downloads <- function(plan, responses) {
+m2m_plan_complete <- function(plan, responses) {
   validate_download_plan(plan)
   jobs <- plan$ready
 
@@ -206,7 +206,7 @@ check_completed_downloads <- function(plan, responses) {
 #'
 #' @return An updated `m2m_download_plan` object.
 #' @export
-reconcile_existing_downloads <- function(plan, verified_paths) {
+m2m_plan_reconcile <- function(plan, verified_paths) {
   validate_download_plan(plan)
 
   verified_paths <- normalizePath(

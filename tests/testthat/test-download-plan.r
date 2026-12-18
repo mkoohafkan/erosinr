@@ -6,7 +6,7 @@ test_that("print.m2m_download_plan outputs standard metrics", {
   )
 })
 
-test_that("check_completed_downloads separates active file transfers from failures", {
+test_that("m2m_plan_complete separates active file transfers from failures", {
   cfg <- m2m_config(download_dir = tempdir())
 
   # Write one mock file to disk to pass size and path verification
@@ -33,7 +33,7 @@ test_that("check_completed_downloads separates active file transfers from failur
     httr2::response_json(body = list(), status = 404L)
   )
 
-  updated_plan <- check_completed_downloads(plan, responses)
+  updated_plan <- m2m_plan_complete(plan, responses)
   expect_length(updated_plan$completed, 1L)
   expect_length(updated_plan$ready, 1L)
   expect_equal(
@@ -45,7 +45,7 @@ test_that("check_completed_downloads separates active file transfers from failur
   unlink(tmp_file)
 })
 
-test_that("reconcile_existing_downloads moves verified paths to completed", {
+test_that("m2m_plan_reconcile moves verified paths to completed", {
   cfg <- m2m_config(download_dir = tempdir())
 
   # Create a real file on disk to simulate pre-existing data
@@ -61,7 +61,7 @@ test_that("reconcile_existing_downloads moves verified paths to completed", {
   )
 
   # Reconcile plan against the verified path list
-  updated_plan <- reconcile_existing_downloads(plan, tmp_file)
+  updated_plan <- m2m_plan_reconcile(plan, tmp_file)
   expect_length(updated_plan$ready, 0L)
   expect_length(updated_plan$completed, 1L)
   expect_true(updated_plan$completed[[1]][["reconciled"]])

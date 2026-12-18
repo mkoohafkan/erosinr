@@ -63,7 +63,7 @@ test_that("m2m_download_plan correctly parses preparing and available items", {
   expect_equal(plan$ready[[1]][["path"]], "downloads/LC08_001.zip")
 })
 
-test_that("m2m_recheck_downloads processes newly available pending items", {
+test_that("m2m_plan_update processes newly available pending items", {
   cfg <- m2m_config(download_dir = "downloads")
   products <- list(
     list(
@@ -102,7 +102,7 @@ test_that("m2m_recheck_downloads processes newly available pending items", {
     )
   )
 
-  updated_plan <- m2m_recheck_downloads(plan, mock_resp, products, cfg)
+  updated_plan <- m2m_plan_update(plan, mock_resp, products, cfg)
   expect_length(updated_plan$pending, 0L)
   expect_length(updated_plan$ready, 1L)
   expect_equal(

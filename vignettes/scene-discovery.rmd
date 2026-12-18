@@ -183,7 +183,7 @@ existing_files <- list.files(
 )
 
 if (length(existing_files) > 0L) {
-  plan <- reconcile_existing_downloads(plan, existing_files)
+  plan <- m2m_plan_reconcile(plan, existing_files)
   print(plan)
 }
 ```
@@ -204,7 +204,7 @@ if (length(plan$pending) > 0L) {
   ) |>
     req_perform()
 
-  plan <- m2m_recheck_downloads(plan, retrieve_resp, selected_products, config = cfg)
+  plan <- m2m_plan_update(plan, retrieve_resp, selected_products, config = cfg)
 }
 ```
 
@@ -221,8 +221,8 @@ responses <- purrr::map(plan$ready, function(job) {
   req_perform(job$request, path = job$path)
 })
 
-# check_completed_downloads() validates HTTP 200 status and non-empty file size
-plan <- check_completed_downloads(plan, responses)
+# m2m_plan_complete() validates HTTP 200 status and non-empty file size
+plan <- m2m_plan_complete(plan, responses)
 print(plan)
 #> <usgs_download_plan [m2m]>
 #>   ready: 0 | pending: 0 | completed: 2
@@ -258,6 +258,6 @@ m2m_logout(session, cfg) |>
 | `m2m_search_scenes()` / `m2m_next_scene_req()` | Handles paginated scene discovery over spatial and temporal filters. |
 | `m2m_download_options()` / `m2m_select_products()` | Discovers and filters available product archives. |
 | `m2m_download_plan()` | Initializes the download tracking plan (`ready`, `pending`, `completed`). |
-| `reconcile_existing_downloads()` | Updates plan status using verified files already present on disk. |
-| `m2m_retrieve_downloads()` / `m2m_recheck_downloads()` | Polls and updates queued or preparing items. |
-| `check_completed_downloads()` | Validates completed downloads and updates queue states. |
+| `m2m_plan_reconcile()` | Updates plan status using verified files already present on disk. |
+| `m2m_retrieve_downloads()` / `m2m_plan_update()` | Polls and updates queued or preparing items. |
+| `m2m_plan_complete()` | Validates completed downloads and updates queue states. |
