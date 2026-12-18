@@ -86,9 +86,10 @@ plot(b3_cropped)
 
 For comprehensive tutorials, see the package vignettes:
 
-* **Cloud-Native COG Streaming:** `vignette("cloud-native-landsat")`  
-  A detailed guide on querying individual band assets and streaming subset rasters directly into `terra` using GDAL `/vsicurl/` byte-range requests.
-* **Bulk Downloads and Plans:** `vignette("quickstart")`  
+- **Bulk Downloads and Plans:** `vignette("quickstart")`  
   Covers discrete product bundles, lifecycle management with `m2m_download_plan()`, polling queues, and verifying completed transfers.
-* **Reproducible Pipelines with targets:** `vignette("targets-workflow")`  
+- **Cloud-Native COG Streaming:** `vignette("cloud-native-landsat")`  
+  A detailed guide on querying individual band assets and streaming subset rasters directly into `terra` using GDAL `/vsicurl/` byte-range requests.
+- **Reproducible Pipelines with targets:** `vignette("targets-workflow")`  
   Demonstrates how to build scalable, fault-tolerant satellite ingestion pipelines with dynamic branching and [geotargets](https://cran.r-project.org/package=geotargets).
+  
