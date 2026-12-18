@@ -6,6 +6,6 @@
 ^_pkgdown\.yml$
 ^docs$
 ^erosinr\.Rproj$
-vignettes/_.*\\.r$
-vignettes/figure
+^vignettes/figure$
+^vignettes/_.*\.(r|rmd)$
 ^LICENSE\.md$
