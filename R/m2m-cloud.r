@@ -58,7 +58,8 @@ m2m_cloud_request <- function(
   if (length(secondary_items) == 0L) {
     stop(
       "No secondary band products matched the requested bands pattern: '",
-      paste(bands, collapse = ", "), "'.",
+      paste(bands, collapse = ", "),
+      "'.",
       call. = FALSE
     )
   }
@@ -66,7 +67,10 @@ m2m_cloud_request <- function(
   # Build the download request payload
   downloads <- purrr::map(secondary_items, function(item) {
     list(
-      entityId = nonempty_string(item[["entityId"]], "secondary entityId"),
+      entityId = nonempty_string(
+        item[["entityId"]],
+        "secondary entityId"
+      ),
       productId = nonempty_string(item[["id"]], "secondary productId")
     )
   })
@@ -107,7 +111,8 @@ m2m_cloud_urls <- function(resp, bands = NULL) {
     prep_count <- length(data[["preparingDownloads"]])
     if (prep_count > 0L) {
       warning(
-        prep_count, " download(s) are still in preparingDownloads. ",
+        prep_count,
+        " download(s) are still in preparingDownloads. ",
         "Use m2m_retrieve_downloads() to poll until they are available.",
         call. = FALSE
       )
@@ -150,7 +155,9 @@ m2m_cloud_urls <- function(resp, bands = NULL) {
     })
   }
 
-  if (length(records) == 0L) return(list())
+  if (length(records) == 0L) {
+    return(list())
+  }
 
   # Group by scene_id
   group_keys <- purrr::map_chr(records, "scene_id")

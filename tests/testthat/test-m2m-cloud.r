@@ -48,7 +48,9 @@ test_that("m2m_cloud_request extracts secondaryDownloads across single and multi
   expect_length(req_all$body$data$downloads, 4L)
 
   # Test error when secondaryDownloads missing
-  empty_opts_resp <- mock_m2m_resp(data = list(list(entityId = "scene_1")))
+  empty_opts_resp <- mock_m2m_resp(
+    data = list(list(entityId = "scene_1"))
+  )
   expect_error(
     m2m_cloud_request("token", empty_opts_resp, config = cfg),
     "No secondaryDownloads found"
@@ -91,7 +93,10 @@ test_that("m2m_cloud_urls groups assets by parent scene ID and applies /vsicurl/
   expect_length(urls, 2L)
   expect_named(
     urls,
-    c("LC08_L2SP_045028_20240624_20240708_02_T1", "LC09_L2SP_045028_20240702_20240703_02_T1"),
+    c(
+      "LC08_L2SP_045028_20240624_20240708_02_T1",
+      "LC09_L2SP_045028_20240702_20240703_02_T1"
+    ),
     ignore.order = TRUE
   )
 

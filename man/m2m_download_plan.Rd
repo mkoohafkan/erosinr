@@ -14,7 +14,7 @@ m2m_download_plan(resp, products, config = m2m_config())
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 }
 \value{
-A \code{usgs_download_plan} object with \code{service = "m2m"}.
+A \code{m2m_download_plan} object with \code{service = "m2m"}.
 }
 \description{
 Parses the response without performing any file or network I/O.

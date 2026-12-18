@@ -7,16 +7,14 @@
 check_completed_downloads(plan, responses)
 }
 \arguments{
-\item{plan}{A \code{usgs_download_plan} object.}
+\item{plan}{An \code{m2m_download_plan} object.}
 
 \item{responses}{List of transfer results matching \code{plan$ready} in order.}
 }
 \value{
-An updated \code{usgs_download_plan} object.
+An updated \code{m2m_download_plan} object.
 }
 \description{
-Pass every transfer result (including error objects from
-\code{\link[httr2:req_perform_parallel]{httr2::req_perform_parallel()}}) in the original \code{plan$ready} job order.
-Verifies HTTP 200 status and a non-empty regular file on disk, not archive
-integrity.
+Checks transfer responses in the original \code{plan$ready} job order.
+Verifies HTTP 200 status and that a non-empty regular file exists on disk.
 }

@@ -7,15 +7,14 @@
 reconcile_existing_downloads(plan, verified_paths)
 }
 \arguments{
-\item{plan}{A \code{usgs_download_plan} object.}
+\item{plan}{An \code{m2m_download_plan} object.}
 
 \item{verified_paths}{Character vector of existing, verified file paths.}
 }
 \value{
-An updated \code{usgs_download_plan} object.
+An updated \code{m2m_download_plan} object.
 }
 \description{
-Moves ready jobs to \code{completed} only when the caller has independently
-verified the final file paths; file existence alone is not sufficient
-verification.
+Moves ready jobs to \code{completed} when the caller has independently
+verified the final file paths.
 }

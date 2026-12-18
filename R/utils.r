@@ -1,8 +1,12 @@
 #' Assert a nonblank character scalar
 #' @noRd
 nonempty_string <- function(x, field) {
-  if (!is.character(x) || length(x) != 1L ||
-      is.na(x) || !nzchar(trimws(x))) {
+  if (
+    !is.character(x) ||
+      length(x) != 1L ||
+      is.na(x) ||
+      !nzchar(trimws(x))
+  ) {
     stop(field, " must be a nonblank character scalar.", call. = FALSE)
   }
   x
@@ -11,8 +15,11 @@ nonempty_string <- function(x, field) {
 #' Assert a nonnegative integer-valued numeric scalar
 #' @noRd
 is_nonneg_int <- function(x) {
-  is.numeric(x) && length(x) == 1L && is.finite(x) &&
-    x >= 0 && x == floor(x)
+  is.numeric(x) &&
+    length(x) == 1L &&
+    is.finite(x) &&
+    x >= 0 &&
+    x == floor(x)
 }
 
 #' Read the USGS ERS username from the environment
@@ -39,14 +46,25 @@ api_endpoint_url <- function(endpoint, config, host) {
   origin <- paste0("https://", host)
   base <- paste0(sub("/+$", "", base), "/")
 
-  if (!startsWith(tolower(base), paste0(origin, "/")) ||
-      grepl("[[:space:]?#]", base) || grepl("\\", base, fixed = TRUE)) {
-    stop("config$api_base must be an API base URL under ", origin, ".",
-         call. = FALSE)
+  if (
+    !startsWith(tolower(base), paste0(origin, "/")) ||
+      grepl("[[:space:]?#]", base) ||
+      grepl("\\", base, fixed = TRUE)
+  ) {
+    stop(
+      "config$api_base must be an API base URL under ",
+      origin,
+      ".",
+      call. = FALSE
+    )
   }
-  if (startsWith(endpoint, "/") || grepl("\\", endpoint, fixed = TRUE)) {
-    stop("API endpoint must be a relative path without a leading slash.",
-         call. = FALSE)
+  if (
+    startsWith(endpoint, "/") || grepl("\\", endpoint, fixed = TRUE)
+  ) {
+    stop(
+      "API endpoint must be a relative path without a leading slash.",
+      call. = FALSE
+    )
   }
 
   paste0(base, endpoint)

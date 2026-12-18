@@ -9,3 +9,5 @@
 ^vignettes/figure$
 ^vignettes/_.*\.(r|rmd)$
 ^LICENSE\.md$
+^\.vscode$
+^[.]?air[.]toml$

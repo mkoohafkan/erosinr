@@ -6,21 +6,34 @@
 \usage{
 m2m_config(
   api_base = "https://m2m.cr.usgs.gov/api/api/json/stable/",
-  user_agent = "usgsreq",
-  download_dir = "."
+  user_agent = "erosinr",
+  download_dir = ".",
+  catalog_id = "EE",
+  max_api_tries = 5L,
+  max_api_wait_seconds = 60,
+  timeout_seconds = 60
 )
 }
 \arguments{
 \item{api_base}{Base URL under \verb{https://m2m.cr.usgs.gov}.}
 
-\item{user_agent}{User-Agent string sent with API and file requests.}
+\item{user_agent}{User-Agent string sent with API requests.}
 
-\item{download_dir}{Default directory for planned download files.}
+\item{download_dir}{Default destination directory for planned file transfers.}
+
+\item{catalog_id}{USGS catalog identifier (defaults to \code{"EE"} for EarthExplorer).}
+
+\item{max_api_tries}{Maximum retry attempts passed to \code{\link[httr2:req_retry]{httr2::req_retry()}}.}
+
+\item{max_api_wait_seconds}{Maximum total retry wait time in seconds.}
+
+\item{timeout_seconds}{Request timeout in seconds passed to \code{\link[httr2:req_timeout]{httr2::req_timeout()}}.}
 }
 \value{
 An object of class \code{m2m_config}.
 }
 \description{
-Constructs a service configuration object for USGS Machine-to-Machine (M2M)
-requests and file downloads.
+Constructs a configuration object containing service endpoints, credentials,
+retry parameters, and default download directories for the USGS
+Machine-to-Machine (M2M) API.
 }

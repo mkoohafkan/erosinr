@@ -7,8 +7,17 @@
 #'
 #' @return An [httr2::request()] object.
 #' @export
-m2m_request <- function(endpoint, body, session = NULL, config = m2m_config()) {
-  req <- httr2::request(api_endpoint_url(endpoint, config, "m2m.cr.usgs.gov")) |>
+m2m_request <- function(
+  endpoint,
+  body,
+  session = NULL,
+  config = m2m_config()
+) {
+  req <- httr2::request(api_endpoint_url(
+    endpoint,
+    config,
+    "m2m.cr.usgs.gov"
+  )) |>
     httr2::req_user_agent(config$user_agent) |>
     httr2::req_body_json(body, auto_unbox = TRUE)
 
@@ -34,8 +43,16 @@ m2m_data <- function(resp) {
 
   if (!is.null(envelope[["errorCode"]])) {
     detail <- envelope[["errorMessage"]]
-    if (is.null(detail)) detail <- "No error message supplied."
-    stop("M2M error ", envelope[["errorCode"]], ": ", detail, call. = FALSE)
+    if (is.null(detail)) {
+      detail <- "No error message supplied."
+    }
+    stop(
+      "M2M error ",
+      envelope[["errorCode"]],
+      ": ",
+      detail,
+      call. = FALSE
+    )
   }
 
   envelope[["data"]]

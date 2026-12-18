@@ -4,7 +4,10 @@ test_that("live M2M login, dataset-search, scene-search, and logout succeed", {
 
   session <- m2m_login(cfg) |> httr2::req_perform() |> m2m_data()
   on.exit(
-    try(m2m_logout(session, cfg) |> httr2::req_perform(), silent = TRUE),
+    try(
+      m2m_logout(session, cfg) |> httr2::req_perform(),
+      silent = TRUE
+    ),
     add = TRUE
   )
   expect_type(session, "character")
@@ -18,8 +21,10 @@ test_that("live M2M login, dataset-search, scene-search, and logout succeed", {
   aoi <- list(
     type = "Polygon",
     coordinates = list(list(
-      c(-105.1, 39.6), c(-104.9, 39.6),
-      c(-104.9, 39.8), c(-105.1, 39.8),
+      c(-105.1, 39.6),
+      c(-104.9, 39.6),
+      c(-104.9, 39.8),
+      c(-105.1, 39.8),
       c(-105.1, 39.6)
     ))
   )
@@ -33,7 +38,10 @@ test_that("live M2M login, dataset-search, scene-search, and logout succeed", {
     page_size = 5L,
     config = cfg
   ) |>
-    httr2::req_perform_iterative(next_req = m2m_next_scene_req, max_reqs = 2L)
+    httr2::req_perform_iterative(
+      next_req = m2m_next_scene_req,
+      max_reqs = 2L
+    )
 
   expect_true(length(resps) >= 1L)
   expect_true(length(m2m_scene_records(resps[[1L]])) > 0L)
@@ -46,7 +54,10 @@ test_that("live M2M cloud-native COG request and URL parsing succeed", {
   # 1. Login
   session <- m2m_login(cfg) |> httr2::req_perform() |> m2m_data()
   on.exit(
-    try(m2m_logout(session, cfg) |> httr2::req_perform(), silent = TRUE),
+    try(
+      m2m_logout(session, cfg) |> httr2::req_perform(),
+      silent = TRUE
+    ),
     add = TRUE
   )
 
@@ -55,7 +66,10 @@ test_that("live M2M cloud-native COG request and URL parsing succeed", {
     terra::ext(-121.515, -121.498, 45.711, 45.724),
     crs = "EPSG:4326"
   )
-  aoi_geom <- list(type = "Polygon", coordinates = list(terra::crds(aoi_vect)))
+  aoi_geom <- list(
+    type = "Polygon",
+    coordinates = list(terra::crds(aoi_vect))
+  )
 
   scene_pages <- m2m_search_scenes(
     session,
@@ -64,10 +78,13 @@ test_that("live M2M cloud-native COG request and URL parsing succeed", {
     start_date = "2024-06-01",
     end_date = "2024-08-31",
     max_cloud = 15,
-    page_size = 1L,  # <-- Keep to 1 scene for fast smoke testing
+    page_size = 1L, # <-- Keep to 1 scene for fast smoke testing
     config = cfg
   ) |>
-    httr2::req_perform_iterative(next_req = m2m_next_scene_req, max_reqs = 1L)
+    httr2::req_perform_iterative(
+      next_req = m2m_next_scene_req,
+      max_reqs = 1L
+    )
 
   expect_true(length(scene_pages) >= 1L)
 

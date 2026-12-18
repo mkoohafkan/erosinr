@@ -11,9 +11,9 @@ download_job(url, filename, config, download_id = NULL)
 
 \item{filename}{Plain destination filename (no directory separators).}
 
-\item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}} or \code{\link[=espa_config]{espa_config()}}.}
+\item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 
-\item{download_id}{Optional service-specific download or item identifier.}
+\item{download_id}{Optional download identifier.}
 }
 \value{
 A list with elements \code{download_id}, \code{request}, and \code{path}.

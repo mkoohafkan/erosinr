@@ -11,7 +11,11 @@ test_that("m2m_next_scene_req calculates the next page offset correctly", {
   )
 
   mock_resp <- mock_m2m_resp(
-    data = list(recordsReturned = 100L, totalHits = 250L, results = list())
+    data = list(
+      recordsReturned = 100L,
+      totalHits = 250L,
+      results = list()
+    )
   )
 
   next_req <- m2m_next_scene_req(mock_resp, req)
@@ -32,7 +36,11 @@ test_that("m2m_next_scene_req returns NULL when pagination is complete", {
   )
 
   mock_resp <- mock_m2m_resp(
-    data = list(recordsReturned = 50L, totalHits = 150L, results = list())
+    data = list(
+      recordsReturned = 50L,
+      totalHits = 150L,
+      results = list()
+    )
   )
 
   expect_null(m2m_next_scene_req(mock_resp, req))
@@ -47,17 +55,21 @@ test_that("m2m_search_scenes paginates end-to-end via req_perform_iterative", {
     seen_offsets <<- c(seen_offsets, offset)
 
     if (offset == 1L) {
-      mock_m2m_resp(data = list(
-        recordsReturned = 2L,
-        totalHits = 3L,
-        results = list(list(entityId = "s1"), list(entityId = "s2"))
-      ))
+      mock_m2m_resp(
+        data = list(
+          recordsReturned = 2L,
+          totalHits = 3L,
+          results = list(list(entityId = "s1"), list(entityId = "s2"))
+        )
+      )
     } else {
-      mock_m2m_resp(data = list(
-        recordsReturned = 1L,
-        totalHits = 3L,
-        results = list(list(entityId = "s3"))
-      ))
+      mock_m2m_resp(
+        data = list(
+          recordsReturned = 1L,
+          totalHits = 3L,
+          results = list(list(entityId = "s3"))
+        )
+      )
     }
   }
 
@@ -77,7 +89,9 @@ test_that("m2m_search_scenes paginates end-to-end via req_perform_iterative", {
   expect_equal(seen_offsets, c(1L, 3L))
   expect_length(resps, 2L)
   expect_equal(
-    unlist(purrr::map(resps, \(r) purrr::map_chr(m2m_scene_records(r), "entityId"))),
+    unlist(purrr::map(resps, \(r) {
+      purrr::map_chr(m2m_scene_records(r), "entityId")
+    })),
     c("s1", "s2", "s3")
   )
 })

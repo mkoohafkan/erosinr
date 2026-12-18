@@ -7,7 +7,7 @@
 m2m_recheck_downloads(plan, resp, products, config = m2m_config())
 }
 \arguments{
-\item{plan}{A \code{usgs_download_plan} object created by \code{\link[=m2m_download_plan]{m2m_download_plan()}}.}
+\item{plan}{A \code{m2m_download_plan} object created by \code{\link[=m2m_download_plan]{m2m_download_plan()}}.}
 
 \item{resp}{An \code{httr2_response} from \code{download-retrieve}.}
 
@@ -16,7 +16,7 @@ m2m_recheck_downloads(plan, resp, products, config = m2m_config())
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 }
 \value{
-An updated \code{usgs_download_plan} object.
+An updated \code{m2m_download_plan} object.
 }
 \description{
 Moves newly available downloads from \code{pending} to \code{ready}.

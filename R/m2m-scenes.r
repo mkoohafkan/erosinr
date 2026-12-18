@@ -12,7 +12,10 @@ read_aoi_geometry <- function(geojson_file) {
 
   if (identical(aoi$type, "FeatureCollection")) {
     if (length(aoi$features) != 1L) {
-      stop("GeoJSON FeatureCollections must contain one feature.", call. = FALSE)
+      stop(
+        "GeoJSON FeatureCollections must contain one feature.",
+        call. = FALSE
+      )
     }
     aoi <- aoi$features[[1L]]
   }
@@ -21,9 +24,14 @@ read_aoi_geometry <- function(geojson_file) {
     aoi <- aoi$geometry
   }
 
-  if (!identical(aoi$type, "Polygon") &&
-      !identical(aoi$type, "MultiPolygon")) {
-    stop("AOI must be a GeoJSON Polygon or MultiPolygon.", call. = FALSE)
+  if (
+    !identical(aoi$type, "Polygon") &&
+      !identical(aoi$type, "MultiPolygon")
+  ) {
+    stop(
+      "AOI must be a GeoJSON Polygon or MultiPolygon.",
+      call. = FALSE
+    )
   }
 
   aoi
@@ -56,7 +64,10 @@ m2m_search_scenes <- function(
   config = m2m_config()
 ) {
   scene_filter <- list(
-    spatialFilter = list(filterType = "geojson", geoJson = aoi_geometry),
+    spatialFilter = list(
+      filterType = "geojson",
+      geoJson = aoi_geometry
+    ),
     acquisitionFilter = list(
       start = nonempty_string(start_date, "start_date"),
       end = nonempty_string(end_date, "end_date")
@@ -98,11 +109,16 @@ m2m_next_scene_req <- function(resp, req) {
   starting_number <- attr(req, "m2m_starting_number", exact = TRUE)
 
   if (is.null(starting_number)) {
-    stop("Build the initial request with m2m_search_scenes().", call. = FALSE)
+    stop(
+      "Build the initial request with m2m_search_scenes().",
+      call. = FALSE
+    )
   }
 
   next_start <- next_scene_start(resp, starting_number)
-  if (is.null(next_start)) return(NULL)
+  if (is.null(next_start)) {
+    return(NULL)
+  }
 
   req <- httr2::req_body_json_modify(req, startingNumber = next_start)
   attr(req, "m2m_starting_number") <- next_start
@@ -127,7 +143,10 @@ next_scene_start <- function(resp, starting_number) {
   total <- page[["totalHits"]]
 
   if (!is_nonneg_int(returned) || !is_nonneg_int(total)) {
-    stop("Scene response has invalid or missing pagination counts.", call. = FALSE)
+    stop(
+      "Scene response has invalid or missing pagination counts.",
+      call. = FALSE
+    )
   }
 
   next_start <- as.double(starting_number) + returned
