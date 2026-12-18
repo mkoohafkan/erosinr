@@ -47,7 +47,7 @@ library(terra)
 library(purrr)
 ```
 
-```{r, echo = FALSE}
+```{r, echo = FALSE, results = "hide"}
 # don't load erosinr in vignette build
 library(httr2)
 library(terra)

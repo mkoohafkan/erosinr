@@ -116,7 +116,7 @@ selected_products <- m2m_select_products(
 
 ## 4. Managing the Download Plan
 
-`erosinr` uses an S3 class, ``, to track files across three lifecycle states:
+`erosinr` uses an S3 class, `m2m_download_plan`, to track files across three lifecycle states:
 
 * `ready`: Items with direct URLs and destination file paths prepared for transfer.
 * `pending`: Items queued by USGS (`preparingDownloads`) that require polling before URLs become available.

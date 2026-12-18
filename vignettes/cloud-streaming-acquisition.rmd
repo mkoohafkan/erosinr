@@ -1,6 +1,5 @@
 ---
 title: "Cloud-Native Landsat Acquisition: Streaming Cloud-Optimized GeoTIFFs"
-author: "erosinr package vignette"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Cloud-Native Landsat Acquisition: Streaming Cloud-Optimized GeoTIFFs}
@@ -34,7 +33,7 @@ USGS distributes Landsat Collection 2 Level-2 science products as **Cloud-Optimi
 To interact with the USGS Machine-to-Machine (M2M) API, store your Earth Resources Observation and Science (EROS) Registration System credentials in your `~/.Renviron` file:
 
 ```bash
-USGS_ERS_USERNAME=your_username
+USGS_M2M_USERNAME=your_username
 USGS_M2M_TOKEN=your_64_character_application_token
 ```
 
@@ -65,12 +64,6 @@ aoi_vect <- terra::as.polygons(
   terra::ext(-121.515, -121.498, 45.711, 45.724),
   crs = "EPSG:4326"
 )
-
-# GeoJSON geometry required by M2M search
-aoi_geom <- list(
-  type = "Polygon",
-  coordinates = list(terra::crds(aoi_vect))
-)
 ```
 
 ---
@@ -94,7 +87,7 @@ session <- m2m_login(cfg) |>
 # Search for summer scenes with low cloud cover over the AOI
 scene_pages <- m2m_search_scenes(
   session = session,
-  aoi_geometry = aoi_geom,
+  aoi = aoi_vect,
   dataset_name = "landsat_ot_c2_l2",
   start_date = "2024-06-01",
   end_date = "2024-08-31",
@@ -171,9 +164,9 @@ names(cog_urls)
 
 cog_urls[[1L]]
 #>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 LC08_L2SP_045028_20240624_20240708_02_T1_SR_B3.TIF 
-#> "/vsicurl/https://landsatlook.usgs.gov/data/collection02/level-2/standard/oli-tirs/2024/045/028/LC08_L2SP_045028_20240624_20240708_02_T1/LC08_L2SP_045028_20240624_20240708_02_T1_SR_B3.TIF?requestSignature=eyJkb3dubG9hZEFwcCI6Ik0yTSIsImNvbnRhY3RJZCI6MjgxNDc2MzYsImRvd25sb2FkSWQiOjEwNzMxODg2ODgsImRhdGVHZW5lcmF0ZWQiOiIyMDI2LTEyLTE3VDE5OjQxOjEzLTA2OjAwIiwiaWQiOiJMQzA4X0wyU1BfMDQ1MDI4XzIwMjQwNjI0XzIwMjQwNzA4XzAyX1QxX1NSX0IzLlRJRiIsInNpZ25hdHVyZSI6IiQ1JCRscjQzZGh2ajl3VnBENmpLbmFOdlhrbXN5SmQuVEJjUUkxdE5oUGRkM3o0In0=" 
+#> "/vsicurl/https://landsatlook.usgs.gov/data/collection02/level-2/standard/oli-tirs/2024/045/028/LC08_L2SP_045028_20240624_20240708_02_T1/LC08_L2SP_045028_20240624_20240708_02_T1_SR_B3.TIF?requestSignature=eyJkb3dubG9hZEFwcCI6Ik0yTSIsImNvbnRhY3RJZCI6MjgxNDc2MzYsImRvd25sb2FkSWQiOjEwNzM1NjYyMTUsImRhdGVHZW5lcmF0ZWQiOiIyMDI2LTEyLTE4VDE0OjIwOjM2LTA2OjAwIiwiaWQiOiJMQzA4X0wyU1BfMDQ1MDI4XzIwMjQwNjI0XzIwMjQwNzA4XzAyX1QxX1NSX0IzLlRJRiIsInNpZ25hdHVyZSI6IiQ1JCROSlJlakRZNllEanB4cGh4TG5DbEZTV2g4ZUlHOUNtXC9CMG1PVllMQ3V0MCJ9" 
 #>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 LC08_L2SP_045028_20240624_20240708_02_T1_SR_B5.TIF 
-#> "/vsicurl/https://landsatlook.usgs.gov/data/collection02/level-2/standard/oli-tirs/2024/045/028/LC08_L2SP_045028_20240624_20240708_02_T1/LC08_L2SP_045028_20240624_20240708_02_T1_SR_B5.TIF?requestSignature=eyJkb3dubG9hZEFwcCI6Ik0yTSIsImNvbnRhY3RJZCI6MjgxNDc2MzYsImRvd25sb2FkSWQiOjEwNzMxODg2OTUsImRhdGVHZW5lcmF0ZWQiOiIyMDI2LTEyLTE3VDE5OjQxOjE0LTA2OjAwIiwiaWQiOiJMQzA4X0wyU1BfMDQ1MDI4XzIwMjQwNjI0XzIwMjQwNzA4XzAyX1QxX1NSX0I1LlRJRiIsInNpZ25hdHVyZSI6IiQ1JCQ0TVZJVmZJVDRoMWxYY1RLNzYySDEwVjhCREFrbnJlMGlEdWFaS1A1bHM2In0="
+#> "/vsicurl/https://landsatlook.usgs.gov/data/collection02/level-2/standard/oli-tirs/2024/045/028/LC08_L2SP_045028_20240624_20240708_02_T1/LC08_L2SP_045028_20240624_20240708_02_T1_SR_B5.TIF?requestSignature=eyJkb3dubG9hZEFwcCI6Ik0yTSIsImNvbnRhY3RJZCI6MjgxNDc2MzYsImRvd25sb2FkSWQiOjEwNzM1NjYyMjQsImRhdGVHZW5lcmF0ZWQiOiIyMDI2LTEyLTE4VDE0OjIwOjM3LTA2OjAwIiwiaWQiOiJMQzA4X0wyU1BfMDQ1MDI4XzIwMjQwNjI0XzIwMjQwNzA4XzAyX1QxX1NSX0I1LlRJRiIsInNpZ25hdHVyZSI6IiQ1JCRrRFlkTmRpUTV5M3F1eW1Xc0dVZHRnXC9NbEVsVzZXUkx0TkFrQkdKcFFBQiJ9"
 ```
 
 ---
@@ -243,7 +236,7 @@ water_pal <- colorRampPalette(c("#8c510a", "#f6e8c3", "#c7eae5", "#01665e"))(50)
 plot(ndwi_stack, col = water_pal, range = c(-0.45, 0.2))
 ```
 
-![plot of chunk unnamed-chunk-8](figure/ndwi-stream.png)
+![plot of chunk ndwi-stream](figure/ndwi-stream-1.png)
 
 ---
 
