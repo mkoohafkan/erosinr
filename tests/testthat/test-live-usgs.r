@@ -18,20 +18,14 @@ test_that("live M2M login, dataset-search, scene-search, and logout succeed", {
   expect_true(length(datasets) > 0L)
 
   # Small 1-page AOI query (Denver area) to verify real scene-search + pagination
-  aoi <- list(
-    type = "Polygon",
-    coordinates = list(list(
-      c(-105.1, 39.6),
-      c(-104.9, 39.6),
-      c(-104.9, 39.8),
-      c(-105.1, 39.8),
-      c(-105.1, 39.6)
-    ))
+  aoi <- terra::as.polygons(
+    terra::ext(-105.1, -104.9, 39.6, 39.8),
+    crs = "EPSG:4326"
   )
 
   resps <- m2m_search_scenes(
     session = session,
-    aoi_geometry = aoi,
+    aoi = aoi,
     dataset_name = "landsat_ot_c2_l2",
     start_date = "2024-06-01",
     end_date = "2024-08-31",

@@ -1,60 +1,68 @@
-#' Read a GeoJSON AOI polygon geometry
+#' Convert an AOI input into an M2M spatialFilter
 #'
-#' Reads a GeoJSON file containing a `Polygon`, `MultiPolygon`, `Feature`, or
-#' single-feature `FeatureCollection` and returns the geometry list.
+#' Accepts a `terra::SpatVector`, an `sf`/`sfc` object, a native GeoJSON
+#' geometry list, or `NULL`.
 #'
-#' @param geojson_file Path to a GeoJSON file.
+#' @param aoi Spatial object, GeoJSON geometry list, or `NULL`.
 #'
-#' @return A GeoJSON geometry list suitable for [m2m_search_scenes()].
-#' @export
-read_aoi_geometry <- function(geojson_file) {
-  aoi <- jsonlite::read_json(geojson_file, simplifyVector = FALSE)
+#' @return An M2M spatialFilter list, or `NULL`.
+#' @noRd
+to_spatial_filter <- function(aoi) {
+  if (is.null(aoi)) {
+    return(NULL)
+  }
 
-  if (identical(aoi$type, "FeatureCollection")) {
-    if (length(aoi$features) != 1L) {
-      stop(
-        "GeoJSON FeatureCollections must contain one feature.",
-        call. = FALSE
-      )
+  # 1. Native GeoJSON geometry list: list(type = "Polygon", coordinates = ...)
+  if (is.list(aoi) && "type" %in% names(aoi)) {
+    return(list(
+      filterType = "geojson",
+      geoJson = aoi
+    ))
+  }
+
+  # 2. sf / sfc: convert to terra SpatVector for uniform handling
+  if (inherits(aoi, c("sf", "sfc"))) {
+    aoi <- terra::vect(aoi)
+  }
+
+  # 3. SpatVector: reproject to WGS84 if needed and extract coordinates
+  if (inherits(aoi, "SpatVector")) {
+    if (!terra::is.lonlat(aoi)) {
+      aoi <- terra::project(aoi, "EPSG:4326")
     }
-    aoi <- aoi$features[[1L]]
+    coords <- terra::crds(aoi)
+    return(list(
+      filterType = "geojson",
+      geoJson = list(type = "Polygon", coordinates = list(coords))
+    ))
   }
 
-  if (identical(aoi$type, "Feature")) {
-    aoi <- aoi$geometry
-  }
-
-  if (
-    !identical(aoi$type, "Polygon") &&
-      !identical(aoi$type, "MultiPolygon")
-  ) {
-    stop(
-      "AOI must be a GeoJSON Polygon or MultiPolygon.",
-      call. = FALSE
-    )
-  }
-
-  aoi
+  stop(
+    "'aoi' must be a SpatVector, sf object, GeoJSON list, or NULL.",
+    call. = FALSE
+  )
 }
 
 #' Build a paginated M2M scene-search request
 #'
-#' Builds a request for one page of scene results. Pass [m2m_next_scene_req()]
-#' as `next_req` to [httr2::req_perform_iterative()] to fetch all pages.
+#' Constructs a request for one page of scene discovery results.
+#' Pass [m2m_next_scene_req()] as `next_req` to [httr2::req_perform_iterative()]
+#' to fetch all pages.
 #'
 #' @inheritParams m2m_request
-#' @param aoi_geometry GeoJSON geometry list from [read_aoi_geometry()].
+#' @param aoi Optional Area of Interest. Can be a `terra::SpatVector`, an `sf`
+#'   polygon, a GeoJSON geometry list, or `NULL` (for attribute-only search).
 #' @param dataset_name M2M dataset identifier (e.g., `"landsat_ot_c2_l2"`).
-#' @param start_date,end_date Acquisition date bounds (e.g., `"2024-06-01"`).
+#' @param start_date,end_date Acquisition date bounds formatted as `"YYYY-MM-DD"`.
 #' @param max_cloud Optional maximum cloud cover percentage (`0` to `100`).
 #' @param page_size Maximum number of scenes per page.
 #' @param starting_number One-based starting record offset.
 #'
-#' @return An [httr2::request()] object carrying a `m2m_starting_number` attribute.
+#' @return An [httr2::request()] object carrying an `m2m_starting_number` attribute.
 #' @export
 m2m_search_scenes <- function(
   session,
-  aoi_geometry,
+  aoi = NULL,
   dataset_name,
   start_date,
   end_date,
@@ -64,15 +72,16 @@ m2m_search_scenes <- function(
   config = m2m_config()
 ) {
   scene_filter <- list(
-    spatialFilter = list(
-      filterType = "geojson",
-      geoJson = aoi_geometry
-    ),
     acquisitionFilter = list(
       start = nonempty_string(start_date, "start_date"),
       end = nonempty_string(end_date, "end_date")
     )
   )
+
+  spatial_filter <- to_spatial_filter(aoi)
+  if (!is.null(spatial_filter)) {
+    scene_filter$spatialFilter <- spatial_filter
+  }
 
   if (!is.null(max_cloud)) {
     scene_filter$cloudCoverFilter <- list(min = 0, max = max_cloud)

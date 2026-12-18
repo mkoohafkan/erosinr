@@ -2,7 +2,7 @@ test_that("m2m_next_scene_req calculates the next page offset correctly", {
   cfg <- m2m_config()
   req <- m2m_search_scenes(
     session = "token",
-    aoi_geometry = list(type = "Polygon"),
+    aoi = list(type = "Polygon"),
     dataset_name = "landsat_ot_c2_l2",
     start_date = "2026-06-01",
     end_date = "2026-08-31",
@@ -27,7 +27,7 @@ test_that("m2m_next_scene_req returns NULL when pagination is complete", {
   cfg <- m2m_config()
   req <- m2m_search_scenes(
     session = "token",
-    aoi_geometry = list(type = "Polygon"),
+    aoi = list(type = "Polygon"),
     dataset_name = "landsat_ot_c2_l2",
     start_date = "2026-06-01",
     end_date = "2026-08-31",
@@ -76,7 +76,7 @@ test_that("m2m_search_scenes paginates end-to-end via req_perform_iterative", {
   resps <- httr2::with_mocked_responses(mock_m2m, {
     m2m_search_scenes(
       session = "test-token",
-      aoi_geometry = list(type = "Polygon"),
+      aoi = list(type = "Polygon"),
       dataset_name = "landsat_ot_c2_l2",
       start_date = "2024-06-01",
       end_date = "2024-08-31",

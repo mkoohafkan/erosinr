@@ -66,12 +66,6 @@ aoi_vect <- terra::as.polygons(
   terra::ext(-121.515, -121.498, 45.711, 45.724),
   crs = "EPSG:4326"
 )
-
-# GeoJSON geometry required by M2M search
-aoi_geom <- list(
-  type = "Polygon",
-  coordinates = list(terra::crds(aoi_vect))
-)
 ```
 
 ---
@@ -94,7 +88,7 @@ session <- m2m_login(cfg) |>
 # Search for summer scenes with low cloud cover over the AOI
 scene_pages <- m2m_search_scenes(
   session = session,
-  aoi_geometry = aoi_geom,
+  aoi = aoi_vect,
   dataset_name = "landsat_ot_c2_l2",
   start_date = "2024-06-01",
   end_date = "2024-08-31",

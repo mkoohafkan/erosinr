@@ -6,7 +6,7 @@
 \usage{
 m2m_search_scenes(
   session,
-  aoi_geometry,
+  aoi = NULL,
   dataset_name,
   start_date,
   end_date,
@@ -19,11 +19,12 @@ m2m_search_scenes(
 \arguments{
 \item{session}{Optional M2M session token from \code{\link[=m2m_login]{m2m_login()}}.}
 
-\item{aoi_geometry}{GeoJSON geometry list from \code{\link[=read_aoi_geometry]{read_aoi_geometry()}}.}
+\item{aoi}{Optional Area of Interest. Can be a \code{terra::SpatVector}, an \code{sf}
+polygon, a GeoJSON geometry list, or \code{NULL} (for attribute-only search).}
 
 \item{dataset_name}{M2M dataset identifier (e.g., \code{"landsat_ot_c2_l2"}).}
 
-\item{start_date, end_date}{Acquisition date bounds (e.g., \code{"2024-06-01"}).}
+\item{start_date, end_date}{Acquisition date bounds formatted as \code{"YYYY-MM-DD"}.}
 
 \item{max_cloud}{Optional maximum cloud cover percentage (\code{0} to \code{100}).}
 
@@ -34,9 +35,10 @@ m2m_search_scenes(
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 }
 \value{
-An \code{\link[httr2:request]{httr2::request()}} object carrying a \code{m2m_starting_number} attribute.
+An \code{\link[httr2:request]{httr2::request()}} object carrying an \code{m2m_starting_number} attribute.
 }
 \description{
-Builds a request for one page of scene results. Pass \code{\link[=m2m_next_scene_req]{m2m_next_scene_req()}}
-as \code{next_req} to \code{\link[httr2:req_perform_iterative]{httr2::req_perform_iterative()}} to fetch all pages.
+Constructs a request for one page of scene discovery results.
+Pass \code{\link[=m2m_next_scene_req]{m2m_next_scene_req()}} as \code{next_req} to \code{\link[httr2:req_perform_iterative]{httr2::req_perform_iterative()}}
+to fetch all pages.
 }

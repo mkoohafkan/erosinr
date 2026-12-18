@@ -67,13 +67,11 @@ aoi_vect <- terra::as.polygons(
   crs = "EPSG:4326"
 )
 
-aoi_geom <- list(type = "Polygon", coordinates = list(terra::crds(aoi_vect)))
-
 # Build and execute a paginated scene search
 # For this demo, we constrain to a narrow two-week window and page_size = 3
 scene_pages <- m2m_search_scenes(
   session = session,
-  aoi_geometry = aoi_geom,
+  aoi = aoi_vect,
   dataset_name = "landsat_ot_c2_l2",
   start_date = "2024-08-01",
   end_date = "2024-08-15",

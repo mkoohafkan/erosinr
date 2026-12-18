@@ -110,27 +110,24 @@ fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15
     add = TRUE
   )
 
-  # 2. Convert spatial polygon to M2M GeoJSON structure
-  aoi_geom <- list(type = "Polygon", coordinates = list(terra::crds(aoi_vect)))
-
-  # 3. Query scenes for this interval
+  # 2. Query scenes for this interval
   scene_pages <- erosinr::m2m_search_scenes(
     session = session,
-    aoi_geometry = aoi_geom,
+    aoi = aoi_vect,
     dataset_name = "landsat_ot_c2_l2",
     start_date = start_date,
     end_date = end_date,
     max_cloud = max_cloud,
     page_size = 50L,
     config = cfg
-  ) |> 
+  ) |>
     httr2::req_perform_iterative(next_req = erosinr::m2m_next_scene_req, max_reqs = Inf)
 
   if (length(scene_pages) == 0L) {
     return(character())
   }
 
-  # 4. Extract unique scene display IDs
+  # 3. Extract unique scene display IDs
   records <- purrr::list_flatten(purrr::map(scene_pages, erosinr::m2m_scene_records))
   purrr::map_chr(records, "displayId")
 }
