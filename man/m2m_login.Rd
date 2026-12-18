@@ -13,6 +13,6 @@ m2m_login(config = m2m_config())
 An \code{\link[httr2:request]{httr2::request()}} object.
 }
 \description{
-Reads credentials from the \code{USGS_ERS_USERNAME} and \code{USGS_M2M_TOKEN}
+Reads credentials from the \code{USGS_M2M_USERNAME} and \code{USGS_M2M_TOKEN}
 environment variables. Do not serialize the returned request to disk.
 }

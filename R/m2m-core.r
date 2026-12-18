@@ -60,7 +60,7 @@ m2m_data <- function(resp) {
 
 #' Build an M2M login-token request
 #'
-#' Reads credentials from the `USGS_ERS_USERNAME` and `USGS_M2M_TOKEN`
+#' Reads credentials from the `USGS_M2M_USERNAME` and `USGS_M2M_TOKEN`
 #' environment variables. Do not serialize the returned request to disk.
 #'
 #' @inheritParams m2m_request

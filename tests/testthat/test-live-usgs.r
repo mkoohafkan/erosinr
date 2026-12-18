@@ -1,5 +1,5 @@
 test_that("live M2M login, dataset-search, scene-search, and logout succeed", {
-  skip_if_not_live(c("USGS_ERS_USERNAME", "USGS_M2M_TOKEN"))
+  skip_if_not_live(c("USGS_M2M_USERNAME", "USGS_M2M_TOKEN"))
   cfg <- m2m_config()
 
   session <- m2m_login(cfg) |> httr2::req_perform() |> m2m_data()
@@ -42,7 +42,7 @@ test_that("live M2M login, dataset-search, scene-search, and logout succeed", {
 })
 
 test_that("live M2M cloud-native COG request and URL parsing succeed", {
-  skip_if_not_live(c("USGS_ERS_USERNAME", "USGS_M2M_TOKEN"))
+  skip_if_not_live(c("USGS_M2M_USERNAME", "USGS_M2M_TOKEN"))
   cfg <- m2m_config()
 
   # 1. Login

@@ -33,7 +33,7 @@ library(terra)
 Authentication relies on credentials stored in your environment (typically set in your `.Renviron` file):
 
 ```bash
-USGS_ERS_USERNAME=your_username
+USGS_M2M_USERNAME=your_username
 USGS_M2M_TOKEN=your_64_character_application_token
 ```
 

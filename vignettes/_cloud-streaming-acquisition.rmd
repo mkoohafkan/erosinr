@@ -32,7 +32,7 @@ USGS distributes Landsat Collection 2 Level-2 science products as **Cloud-Optimi
 To interact with the USGS Machine-to-Machine (M2M) API, store your Earth Resources Observation and Science (EROS) Registration System credentials in your `~/.Renviron` file:
 
 ```bash
-USGS_ERS_USERNAME=your_username
+USGS_M2M_USERNAME=your_username
 USGS_M2M_TOKEN=your_64_character_application_token
 ```
 
