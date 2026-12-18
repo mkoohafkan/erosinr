@@ -7,4 +7,5 @@
 ^docs$
 ^erosinr\.Rproj$
 vignettes/_.*\\.r$
+vignettes/figure
 ^LICENSE\.md$
