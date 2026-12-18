@@ -8,84 +8,91 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-```r
+```{r}
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
-  eval = FALSE
+  eval = TRUE
 )
 ```
 
-## Overview: Cloud-Native Landsat Workflows
+## Introduction
 
-USGS Landsat Collection 2 Level-2 science products—including Surface Reflectance (SR) and Surface Temperature (ST)—are stored on AWS cloud infrastructure as **Cloud-Optimized GeoTIFFs (COGs)**.
+USGS distributes Landsat Collection 2 Level-2 science products as **Cloud-Optimized GeoTIFFs (COGs)** stored on Amazon Web Services (AWS). Because COGs support internal tiling and overview pyramids, you do not need to download multi-gigabyte scene archives to disk. Instead, you can stream **only the pixels covering your study area** and **only the spectral bands you need** directly into R using GDAL's `/vsicurl/` virtual file system.
 
-Because COGs support internal tiling and pyramid overviews, spatial packages can leverage HTTP range requests via GDAL's `/vsicurl/` virtual file system to stream **only the pixels covering your Area of Interest (AOI)** and **only the spectral bands you need**. You do not need to download multi-gigabyte scene archives to disk.
-
-`erosinr` provides a **Sans-I/O** interface to this architecture:
-
-1. Functions construct pure `httr2` request objects and parse `httr2` response envelopes without performing network I/O directly.
-2. The user executes requests (`req_perform()`, `req_perform_iterative()`) and controls rate limits, concurrency, and caching.
-3. Discovered scene assets flow directly into `terra` for streaming, subsetting, and multi-temporal analysis.
+`erosinr` follows a **Sans-I/O** design philosophy: functions construct pure `httr2` request objects and parse `httr2` response objects, leaving the actual execution (`req_perform()`, `req_perform_iterative()`) up to you. This keeps the package modular, script-friendly, and simple to embed into custom workflows.
 
 ```
-[M2M Search Scenes] ➔ [M2M Download Options (Secondary)] ➔ [M2M Cloud URLs] ➔ [terra::rast("/vsicurl/...")]
+[Search Scenes] ➔ [Fetch Secondary Options] ➔ [Extract Cloud URLs] ➔ [terra::rast()]
 ```
 
 ---
 
-## Interactive Walkthrough: Multi-Scene NDWI Time Series
+## Prerequisites
 
-This walkthrough demonstrates searching for summer Landsat 8/9 Level-2 scenes over a Hood River, OR study area, retrieving direct streaming URLs for the **Green** and **Near-Infrared (NIR)** bands across multiple acquisitions, and calculating a **Normalized Difference Water Index (NDWI)** time series by streaming spatial subsets directly into memory:
-
-$$\text{NDWI} = \frac{\text{Green} - \text{NIR}}{\text{Green} + \text{NIR}} = \frac{\text{SR\_B3} - \text{SR\_B5}}{\text{SR\_B3} + \text{SR\_B5}}$$
-
-### 1. Prerequisites and Configuration
-
-Store your USGS credentials in your `~/.Renviron` file:
+To interact with the USGS Machine-to-Machine (M2M) API, store your Earth Resources Observation and Science (EROS) Registration System credentials in your `~/.Renviron` file:
 
 ```bash
 USGS_ERS_USERNAME=your_username
-USGS_M2M_TOKEN=your_64_char_token
+USGS_M2M_TOKEN=your_64_character_application_token
 ```
 
-Load the packages and create an M2M configuration:
+> **Note:** Generate an Application Token from your ERS profile under **Access / Application Tokens**. Do not use your account password.
 
-```r
+Load the required libraries:
+
+```{r, eval = FALSE}
 library(erosinr)
 library(httr2)
 library(terra)
 library(purrr)
-
-cfg <- m2m_config(user_agent = "hood-river-landsat/1.0")
 ```
 
-### 2. Define the Study Area (AOI)
+```{r, echo = FALSE}
+# don't load erosinr in vignette build
+library(httr2)
+library(terra)
+library(purrr)
+```
 
-You can supply an AOI via `read_aoi_geometry("studyarea.geojson")` or define coordinates directly in R. Here is a simplified bounding polygon over the Hood River valley confluence with the Columbia River:
+---
 
-```r
-# Bounding polygon for Hood River, OR
-aoi_vect <- as.polygons(
-  ext(-121.515, -121.498, 45.711, 45.724),
+## Step 1: Define the Study Area
+
+Define the spatial bounding box for your study area (for example, Hood River, OR) as a `terra::SpatVector`, and extract its coordinates as a GeoJSON geometry for the M2M query:
+
+```{r}
+# Study area bounding polygon
+aoi_vect <- terra::as.polygons(
+  terra::ext(-121.515, -121.498, 45.711, 45.724),
   crs = "EPSG:4326"
 )
 
-#  GeoJSON geometry structure required by M2M
-aoi_geom <- list(type = "Polygon", coordinates = list(crds(aoi_vect)))
+# GeoJSON geometry required by M2M search
+aoi_geom <- list(
+  type = "Polygon",
+  coordinates = list(terra::crds(aoi_vect))
+)
 ```
 
-### 3. Discover Level-2 Scenes with M2M
+---
 
-Landsat Collection 2 Level-2 Surface Reflectance products are cataloged under `dataset_name = "landsat_ot_c2_l2"`. Here we search for summer acquisitions with low cloud cover:
+## Step 2: Discover Scenes with M2M
 
-```r
+Landsat Collection 2 Level-2 Surface Reflectance products are cataloged under dataset identifier `landsat_ot_c2_l2`.
+
+Configure your client settings, authenticate and search for low-cloud acquisitions matching the study area and date range:
+
+```{r}
+# Configure M2M client settings
+cfg <- m2m_config(user_agent = "erosinr-demo")
+
 # Authenticate
 session <- m2m_login(cfg) |> 
   req_perform() |> 
   m2m_data()
 
-# Search for matching scenes across the target season
+# Search for summer scenes with low cloud cover over the AOI
 scene_pages <- m2m_search_scenes(
   session = session,
   aoi_geometry = aoi_geom,
@@ -98,24 +105,19 @@ scene_pages <- m2m_search_scenes(
 ) |> 
   req_perform_iterative(next_req = m2m_next_scene_req, max_reqs = 1L)
 
-# Flatten scene records across returned pages
-all_scenes <- map(scene_pages, m2m_scene_records) |> 
-  list_flatten()
-
-message("Found ", length(all_scenes), " matching scenes.")
-
-# Inspect discovered acquisition dates and display IDs
-map_chr(all_scenes, "displayId")
+# Inspect discovered scene identifiers
+scene_records <- purrr::list_flatten(map(scene_pages, m2m_scene_records))
+purrr::map_chr(scene_records, "displayId")
 ```
 
-### 4. Retrieve COG Asset URLs for Multiple Scenes
+---
 
-Individual spectral bands are cataloged under M2M's **secondary file groups**. Pass `include_secondary = TRUE` to `m2m_download_options()` to discover the individual band assets across all returned scenes in one request.
+## Step 3: Retrieve Streaming Cloud URLs
 
-We then build the download request with `m2m_cloud_request()`. Leaving `bands = NULL` requests all available secondary assets in one call without requiring exact string matching on internal titles. Filtering is performed downstream in `m2m_cloud_urls()` using standard band identifiers (**Green: `"SR_B3"`** and **NIR: `"SR_B5"`**):
+In the USGS M2M catalog, individual Cloud-Optimized GeoTIFF bands belong to **secondary file groups**. Setting `include_secondary = TRUE` in `m2m_download_options()` returns the individual band assets for all discovered scenes:
 
-```r
-# 1. Fetch options including secondary band files for all discovered scenes
+```{r}
+# 1. Discover secondary band assets across all matching scenes
 opts_resp <- m2m_download_options(
   session = session,
   scene_responses = scene_pages,
@@ -125,24 +127,22 @@ opts_resp <- m2m_download_options(
 ) |> 
   req_perform()
 
-# 2. Build download request for secondary band files (request all secondary band options)
+# 2. Request direct download URLs for the secondary assets
 cloud_req <- m2m_cloud_request(
   session = session,
   options_resp = opts_resp,
-  bands = NULL,
-  label = "hood-river-multiscene",
+  label = "hood-river-demo",
   config = cfg
 )
-
 cloud_resp <- req_perform(cloud_req)
 
-# 3. Extract and filter for Green (B3) and NIR (B5) COGs with /vsicurl/ prefix
+# 3. Extract and filter for Green (SR_B3) and NIR (SR_B5) streaming URLs
 cog_urls <- m2m_cloud_urls(cloud_resp, bands = c("SR_B3", "SR_B5"))
 ```
 
-`cog_urls` is a named list grouped by scene `entityId`, containing ready-to-stream URLs for each requested band:
+`cog_urls` is a named list grouped by Landsat scene product identifier. Each entry contains the `/vsicurl/`-prefixed URLs for the requested bands:
 
-```r
+```{r}
 length(cog_urls)
 
 names(cog_urls)
@@ -150,70 +150,73 @@ names(cog_urls)
 cog_urls[[1L]]
 ```
 
-### 5. Multi-Scene Streaming, Cropping, and NDWI Calculation
+---
 
-We can iterate over each scene in `cog_urls`, read only the remote headers, crop to the AOI, apply the scale factor, and calculate NDWI. Positive values typically indicate open water bodies, while negative values indicate land or dense vegetation:
+## Step 4: Stream and Calculate an NDWI Time Series
 
-```r
-# Helper function to stream and compute scaled NDWI for a single scene
-compute_scene_ndwi <- function(scene_assets, aoi_poly) {
-  b3_idx <- grep("SR_B3", names(scene_assets), ignore.case = TRUE)
-  b5_idx <- grep("SR_B5", names(scene_assets), ignore.case = TRUE)
+Once you have the `/vsicurl/` URLs, pass them directly to `terra::rast()`. GDAL issues HTTP range requests to read only the metadata and the specific pixel blocks within your study area.
 
-  if (length(b3_idx) == 0L || length(b5_idx) == 0L) {
-    warning("Scene missing required SR_B3 or SR_B5 band.")
-    return(NULL)
-  }
+Here, we stream the Green and NIR bands for three acquisitions to calculate a **Normalized Difference Water Index (NDWI)** stack:
 
-  b3_url <- scene_assets[[b3_idx[[1L]]]]
-  b5_url <- scene_assets[[b5_idx[[1L]]]]
+$$
+\text{NDWI} = \frac{\text{Green} - \text{NIR}}{\text{Green} + \text{NIR}} = \frac{\text{SR\_B3} - \text{SR\_B5}}{\text{SR\_B3} + \text{SR\_B5}}
+$$
 
-  # Read headers only via /vsicurl/
-  r_green <- terra::rast(b3_url)
-  r_nir   <- terra::rast(b5_url)
+```{r}
+# Optimize GDAL cache settings for remote byte-range streaming
+setGDALconfig("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
+setGDALconfig("VSI_CACHE", "TRUE")
 
-  # Reproject AOI polygon to the scene's native UTM projection
+# Function to stream and calculate NDWI for a single scene
+stream_scene_ndwi <- function(band_urls, aoi_poly) {
+  # Open remote rasters (reads headers only, no pixel I/O yet)
+  r_green <- terra::rast(band_urls[grep("SR_B3", names(band_urls))][[1L]])
+  r_nir   <- terra::rast(band_urls[grep("SR_B5", names(band_urls))][[1L]])
+
+  # Project vector boundary to match scene CRS
   aoi_proj <- terra::project(aoi_poly, terra::crs(r_green))
 
-  # Stream only the AOI extent
-  green_crop <- terra::crop(r_green, aoi_proj)
-  nir_crop   <- terra::crop(r_nir, aoi_proj)
+  # Crop rasters: GDAL streams only the pixels intersecting the AOI
+  b3 <- terra::crop(r_green, aoi_proj)
+  b5 <- terra::crop(r_nir, aoi_proj)
 
-  # Landsat Collection 2 Level-2 scaling: DN * 0.0000275 - 0.2
-  green_sr <- green_crop * 0.0000275 - 0.2
-  nir_sr   <- nir_crop * 0.0000275 - 0.2
+  # Compute NDWI
+  ndwi <- (b3 - b5) / (b3 + b5)
 
-  # Calculate McFeeters NDWI: (Green - NIR) / (Green + NIR)
-  (green_sr - nir_sr) / (green_sr + nir_sr)
+  # Extract acquisition date from filename for layer naming
+  acq_date <- sub("^.*_([0-9]{8})_[0-9]{8}_.*$", "\\1", names(band_urls)[[1L]])
+  names(ndwi) <- as.character(as.Date(acq_date, format = "%Y%m%d"))
+
+  ndwi
 }
 
-# Stream and compute NDWI across all scenes in memory
-ndwi_layers <- compact(map(cog_urls, compute_scene_ndwi, aoi_poly = aoi_vect))
+# Stream across 3 sample acquisitions
+sample_scenes <- head(cog_urls, 4)
+ndwi_layers <- purrr::map(sample_scenes, stream_scene_ndwi, aoi_poly = aoi_vect)
 
-# Combine into a multi-layer raster stack
+# Combine into a multi-temporal raster stack
 ndwi_stack <- terra::rast(ndwi_layers)
-names(ndwi_stack) <- names(ndwi_layers)
+print(ndwi_stack)
 
-# Plot the multi-temporal comparison (water index values > 0 highlighted)
-water_pal <- colorRampPalette(c("#8c510a", "#d8b365", "#f6e8c3",
-    "#c7eae5", "#5ab4ac", "#01665e"))(50)
-plot(ndwi_stack, col = water_pal, range = c(-0.8, 0.8))
+# Plot the time-series stack
+water_pal <- colorRampPalette(c("#8c510a", "#f6e8c3", "#c7eae5", "#01665e"))(50)
+plot(ndwi_stack, col = water_pal, range = c(-0.45, 0.2))
 ```
 
-### 6. Ending your session
+---
 
-When you're done working with the USGS M2M API, always close your session to release tokens cleanly and prevent inactive sessions from lingering on the USGS gateway:
+## Step 5: Close the Session
 
-```r
+When your data queries are complete, log out to invalidate the session token on the USGS gateway:
+
+```{r}
 m2m_logout(session, cfg) |>
   req_perform()
-``
+```
 
 ---
 
 ## Best Practices
 
-- **Batch secondary options:** When querying multiple scenes, pass the entire list of scene page responses (`m2m_download_options(scene_responses = scene_pages, include_secondary = TRUE)`) in a single call rather than querying scene-by-scene.
-- **Filter band assets intentionally:** Leaving `bands = NULL` in `m2m_cloud_request()` requests all secondary band options safely without worrying about subtle title differences. Filtering by standard band abbreviations (`bands = c("SR_B3", "SR_B5")`) in `m2m_cloud_urls()` matches the definitive `.TIF` filenames.
-- **Project the vector AOI, not the raster:** Reprojecting your vector boundary (`terra::project(aoi_vect, terra::crs(r_green))`) is nearly instantaneous. Reprojecting the remote raster on-the-fly forces GDAL to read extra chunks across the network.
-- **Always close sessions:** Use `m2m_logout(session, cfg)` to release tokens cleanly and prevent inactive sessions from lingering on the USGS gateway.
+* **Always project vector bounds to raster CRS:** Reprojecting your vector bounding box (`terra::project(aoi_vect, terra::crs(r_green))`) is instantaneous. Reprojecting the remote raster on-the-fly forces GDAL to read multiple blocks over the network.
+* **Keep GDAL caching enabled:** Setting `GDAL_DISABLE_READDIR_ON_OPEN = "EMPTY_DIR"` prevents GDAL from attempting to list remote cloud directories, speeding up file access.
