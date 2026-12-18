@@ -2,21 +2,23 @@
 % Please edit documentation in R/m2m-cloud.r
 \name{m2m_cloud_urls}
 \alias{m2m_cloud_urls}
-\title{Extract streaming COG URLs from an M2M response}
+\title{Extract streaming COG URLs from an M2M download response}
 \usage{
 m2m_cloud_urls(resp, bands = NULL)
 }
 \arguments{
-\item{resp}{An \code{httr2_response} from \code{\link[=m2m_cloud_request]{m2m_cloud_request()}}.}
+\item{resp}{An \code{httr2_response} from performing a request built by
+\code{\link[=m2m_cloud_request]{m2m_cloud_request()}} or \code{\link[=m2m_retrieve_downloads]{m2m_retrieve_downloads()}}.}
 
-\item{bands}{Character vector of bands to keep (e.g., \code{c("SR_B4", "SR_B5")}).
-If \code{NULL}, returns all available bands.}
+\item{bands}{Optional character vector of band suffixes/patterns to keep
+(e.g., \code{c("SR_B3", "SR_B5")}). If \code{NULL}, returns all available band files.}
 }
 \value{
-A named list of character vectors where each element contains
-\verb{/vsicurl/} prefix-adjusted URLs for streaming.
+A named list of character vectors grouped by scene identifier, where
+each element contains \verb{/vsicurl/} prefix-adjusted URLs for that scene.
 }
 \description{
-Parses the M2M response and formats the asset URLs for GDAL's \verb{/vsicurl/}
-virtual file system.
+Extracts individual band file URLs from an M2M download-request or
+download-retrieve response and formats them with the \verb{/vsicurl/} prefix,
+grouped by parent scene ID.
 }

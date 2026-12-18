@@ -8,6 +8,7 @@ m2m_download_options(
   session,
   scene_responses,
   dataset_name,
+  include_secondary = FALSE,
   config = m2m_config()
 )
 }
@@ -18,6 +19,9 @@ m2m_download_options(
 list of page responses from \code{\link[httr2:req_perform_iterative]{httr2::req_perform_iterative()}}.}
 
 \item{dataset_name}{M2M dataset identifier.}
+
+\item{include_secondary}{Logical scalar. If \code{TRUE}, includes individual band
+files in the \code{secondaryDownloads} array. Default is \code{FALSE}.}
 
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 }

@@ -1,71 +1,163 @@
-#' Get Cloud-Optimized GeoTIFF (COG) URLs for specific bands
+#' Build an M2M download request for secondary band assets (COGs)
 #'
-#' Queries the M2M API for individual band assets rather than bulk ZIP packages.
-#' This allows streaming data directly into spatial packages like `terra`.
+#' Extracts individual band file records from the `secondaryDownloads` arrays
+#' of an M2M download-options response and constructs a `download-request`.
 #'
 #' @inheritParams m2m_request
-#' @param scene_responses A single `httr2_response` from `scene-search` or a
-#'   list of page responses.
-#' @param dataset_name M2M dataset identifier (e.g., `"landsat_ot_c2_l2"`).
+#' @param options_resp An `httr2_response` from [m2m_download_options()]
+#'   called with `include_secondary = TRUE`.
+#' @param bands Optional character vector of regex patterns to match against
+#'   the secondary product titles (e.g., `c("Band 3", "Band 5")` or
+#'   `c("SR_B3", "SR_B5")`). If `NULL` (default), all secondary band products
+#'   are requested.
+#' @param label Character scalar download label.
 #'
 #' @return An [httr2::request()] object.
 #' @export
 m2m_cloud_request <- function(
   session,
-  scene_responses,
-  dataset_name,
+  options_resp,
+  bands = NULL,
+  label = "cloud-bands",
   config = m2m_config()
 ) {
-  # Reuses your existing download options query, which contains individual band assets
-  m2m_download_options(
+  options_data <- m2m_data(options_resp)
+
+  # Support both single-scene list and multi-scene list envelopes
+  if (!is.null(options_data[["secondaryDownloads"]])) {
+    options_data <- list(options_data)
+  }
+
+  # Extract and collect secondaryDownloads across all scenes
+  secondary_items <- purrr::map(options_data, function(opt) {
+    sec <- opt[["secondaryDownloads"]]
+    if (is.null(sec) || !is.list(sec) || length(sec) == 0L) {
+      return(list())
+    }
+    sec
+  })
+  secondary_items <- unlist(secondary_items, recursive = FALSE)
+
+  if (length(secondary_items) == 0L) {
+    stop(
+      "No secondaryDownloads found in the response. ",
+      "Did you call m2m_download_options(..., include_secondary = TRUE)?",
+      call. = FALSE
+    )
+  }
+
+  # Filter by band name/pattern if provided
+  if (!is.null(bands) && length(bands) > 0L) {
+    pattern <- paste(bands, collapse = "|")
+    secondary_items <- purrr::keep(secondary_items, function(item) {
+      prod_name <- item[["productName"]] %||% ""
+      grepl(pattern, prod_name, ignore.case = TRUE)
+    })
+  }
+
+  if (length(secondary_items) == 0L) {
+    stop(
+      "No secondary band products matched the requested bands pattern: '",
+      paste(bands, collapse = ", "), "'.",
+      call. = FALSE
+    )
+  }
+
+  # Build the download request payload
+  downloads <- purrr::map(secondary_items, function(item) {
+    list(
+      entityId = nonempty_string(item[["entityId"]], "secondary entityId"),
+      productId = nonempty_string(item[["id"]], "secondary productId")
+    )
+  })
+
+  # De-duplicate any identical product requests
+  downloads <- downloads[!duplicated(downloads)]
+
+  m2m_request(
+    endpoint = "download-request",
+    body = list(
+      downloads = downloads,
+      label = nonempty_string(label, "label")
+    ),
     session = session,
-    scene_responses = scene_responses,
-    dataset_name = dataset_name,
     config = config
   )
 }
 
-#' Extract streaming COG URLs from an M2M response
+#' Extract streaming COG URLs from an M2M download response
 #'
-#' Parses the M2M response and formats the asset URLs for GDAL's `/vsicurl/`
-#' virtual file system.
+#' Extracts individual band file URLs from an M2M download-request or
+#' download-retrieve response and formats them with the `/vsicurl/` prefix,
+#' grouped by parent scene ID.
 #'
-#' @param resp An `httr2_response` from [m2m_cloud_request()].
-#' @param bands Character vector of bands to keep (e.g., `c("SR_B4", "SR_B5")`).
-#'   If `NULL`, returns all available bands.
+#' @param resp An `httr2_response` from performing a request built by
+#'   [m2m_cloud_request()] or [m2m_retrieve_downloads()].
+#' @param bands Optional character vector of band suffixes/patterns to keep
+#'   (e.g., `c("SR_B3", "SR_B5")`). If `NULL`, returns all available band files.
 #'
-#' @return A named list of character vectors where each element contains
-#'   `/vsicurl/` prefix-adjusted URLs for streaming.
+#' @return A named list of character vectors grouped by scene identifier, where
+#'   each element contains `/vsicurl/` prefix-adjusted URLs for that scene.
 #' @export
 m2m_cloud_urls <- function(resp, bands = NULL) {
-  options_data <- m2m_data(resp)
-  
-  # Filter for individual COG assets (usually downloadSystem == "cog" or "wms")
-  cog_options <- purrr::keep(options_data, function(option) {
-    isTRUE(option[["available"]]) && 
-      !identical(option[["downloadSystem"]], "dds") # Exclude bulk ZIP
-  })
-  
-  if (!is.null(bands)) {
-    cog_options <- purrr::keep(cog_options, function(option) {
-      option[["productName"]] %in% bands
-    })
+  data <- m2m_data(resp)
+  downloads <- data[["availableDownloads"]]
+
+  if (is.null(downloads) || length(downloads) == 0L) {
+    prep_count <- length(data[["preparingDownloads"]])
+    if (prep_count > 0L) {
+      warning(
+        prep_count, " download(s) are still in preparingDownloads. ",
+        "Use m2m_retrieve_downloads() to poll until they are available.",
+        call. = FALSE
+      )
+    }
+    return(list())
   }
-  
-  # Format URLs for GDAL virtual file system (/vsicurl/https://...)
-  urls <- purrr::map(cog_options, function(option) {
-    raw_url <- nonempty_string(option[["url"]], "product url")
+
+  # Extract raw URLs and clean filenames
+  records <- purrr::map(downloads, function(dl) {
+    url <- nonempty_string(dl[["url"]], "download URL")
+    filename <- basename(sub("[?#].*$", "", url))
+
+    # Extract the core Landsat 8/9 Level-2 Product ID:
+    # e.g., LC08_L2SP_045028_20240624_20240708_02_T1
+    scene_id <- sub(
+      "^.*(LC0[89]_L2[A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_02_T[12]).*$",
+      "\\1",
+      filename
+    )
+    if (identical(scene_id, filename) && !is.null(dl[["entityId"]])) {
+      scene_id <- sub(
+        "^.*(LC0[89]_L2[A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_02_T[12]).*$",
+        "\\1",
+        dl[["entityId"]]
+      )
+    }
+
     list(
-      entityId = option[["entityId"]],
-      band = option[["productName"]],
-      url = paste0("/vsicurl/", raw_url)
+      scene_id = scene_id,
+      filename = filename,
+      url = paste0("/vsicurl/", url)
     )
   })
-  
-  # Group by scene (entityId) for easy multi-band raster stack creation
-  purrr::split(urls, purrr::map_chr(urls, "entityId")) |>
-    purrr::map(function(scene_assets) {
-      names(scene_assets) <- purrr::map_chr(scene_assets, "band")
-      purrr::map_chr(scene_assets, "url")
+
+  # Optional filtering by band pattern in the filename (e.g. "SR_B3", "SR_B5")
+  if (!is.null(bands) && length(bands) > 0L) {
+    pattern <- paste(bands, collapse = "|")
+    records <- purrr::keep(records, function(rec) {
+      grepl(pattern, rec$filename, ignore.case = TRUE)
+    })
+  }
+
+  if (length(records) == 0L) return(list())
+
+  # Group by scene_id
+  group_keys <- purrr::map_chr(records, "scene_id")
+  split(records, group_keys) |>
+    purrr::map(function(scene_records) {
+      urls <- purrr::map_chr(scene_records, "url")
+      names(urls) <- purrr::map_chr(scene_records, "filename")
+      urls
     })
 }

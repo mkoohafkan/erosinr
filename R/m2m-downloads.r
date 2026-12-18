@@ -4,6 +4,8 @@
 #' @param scene_responses A single `httr2_response` from `scene-search` or a
 #'   list of page responses from [httr2::req_perform_iterative()].
 #' @param dataset_name M2M dataset identifier.
+#' @param include_secondary Logical scalar. If `TRUE`, includes individual band
+#'   files in the `secondaryDownloads` array. Default is `FALSE`.
 #'
 #' @return An [httr2::request()] object.
 #' @export
@@ -11,6 +13,7 @@ m2m_download_options <- function(
   session,
   scene_responses,
   dataset_name,
+  include_secondary = FALSE,
   config = m2m_config()
 ) {
   if (inherits(scene_responses, "httr2_response")) {
@@ -28,16 +31,23 @@ m2m_download_options <- function(
     stop("No scenes found in the supplied responses.", call. = FALSE)
   }
 
+  body <- list(
+    datasetName = nonempty_string(dataset_name, "dataset_name"),
+    entityIds = I(entity_ids)
+  )
+
+  if (isTRUE(include_secondary)) {
+    body$includeSecondaryFileGroups <- TRUE
+  }
+
   m2m_request(
     endpoint = "download-options",
-    body = list(
-      datasetName = nonempty_string(dataset_name, "dataset_name"),
-      entityIds = I(entity_ids)
-    ),
+    body = body,
     session = session,
     config = config
   )
 }
+
 
 #' Select available products from an M2M download-options response
 #'

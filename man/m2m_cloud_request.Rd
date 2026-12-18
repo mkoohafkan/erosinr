@@ -2,22 +2,28 @@
 % Please edit documentation in R/m2m-cloud.r
 \name{m2m_cloud_request}
 \alias{m2m_cloud_request}
-\title{Get Cloud-Optimized GeoTIFF (COG) URLs for specific bands}
+\title{Build an M2M download request for secondary band assets (COGs)}
 \usage{
 m2m_cloud_request(
   session,
-  scene_responses,
-  dataset_name,
+  options_resp,
+  bands = NULL,
+  label = "cloud-bands",
   config = m2m_config()
 )
 }
 \arguments{
 \item{session}{Optional M2M session token from \code{\link[=m2m_login]{m2m_login()}}.}
 
-\item{scene_responses}{A single \code{httr2_response} from \code{scene-search} or a
-list of page responses.}
+\item{options_resp}{An \code{httr2_response} from \code{\link[=m2m_download_options]{m2m_download_options()}}
+called with \code{include_secondary = TRUE}.}
 
-\item{dataset_name}{M2M dataset identifier (e.g., \code{"landsat_ot_c2_l2"}).}
+\item{bands}{Optional character vector of regex patterns to match against
+the secondary product titles (e.g., \code{c("Band 3", "Band 5")} or
+\code{c("SR_B3", "SR_B5")}). If \code{NULL} (default), all secondary band products
+are requested.}
+
+\item{label}{Character scalar download label.}
 
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 }
@@ -25,6 +31,6 @@ list of page responses.}
 An \code{\link[httr2:request]{httr2::request()}} object.
 }
 \description{
-Queries the M2M API for individual band assets rather than bulk ZIP packages.
-This allows streaming data directly into spatial packages like \code{terra}.
+Extracts individual band file records from the \code{secondaryDownloads} arrays
+of an M2M download-options response and constructs a \code{download-request}.
 }
