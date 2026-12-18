@@ -162,7 +162,7 @@ $$
 \text{NDWI} = \frac{\text{Green} - \text{NIR}}{\text{Green} + \text{NIR}} = \frac{\text{SR\_B3} - \text{SR\_B5}}{\text{SR\_B3} + \text{SR\_B5}}
 $$
 
-```{r}
+```{r ndwi-stream}
 # Optimize GDAL cache settings for remote byte-range streaming
 setGDALconfig("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
 setGDALconfig("VSI_CACHE", "TRUE")
