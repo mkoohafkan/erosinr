@@ -135,6 +135,25 @@ m2m_next_scene_req <- function(resp, req) {
 }
 
 
+#' Compute the next one-based offset, or NULL on the last page
+#' @noRd
+next_scene_start <- function(resp, starting_number) {
+  page <- m2m_data(resp)
+  returned <- page[["recordsReturned"]]
+  total <- page[["totalHits"]]
+
+  if (!is_nonneg_int(returned) || !is_nonneg_int(total)) {
+    stop(
+      "Scene response has invalid or missing pagination counts.",
+      call. = FALSE
+    )
+  }
+
+  next_start <- as.double(starting_number) + returned
+  if (returned == 0 || next_start > total) NULL else next_start
+}
+
+
 #' Extract scene records from an M2M response
 #'
 #' Extracts the list of scene records from either a paginated `scene-search`
@@ -163,25 +182,6 @@ m2m_scene_records <- function(resp) {
       call. = FALSE
     )
   }
-}
-
-
-#' Compute the next one-based offset, or NULL on the last page
-#' @noRd
-next_scene_start <- function(resp, starting_number) {
-  page <- m2m_data(resp)
-  returned <- page[["recordsReturned"]]
-  total <- page[["totalHits"]]
-
-  if (!is_nonneg_int(returned) || !is_nonneg_int(total)) {
-    stop(
-      "Scene response has invalid or missing pagination counts.",
-      call. = FALSE
-    )
-  }
-
-  next_start <- as.double(starting_number) + returned
-  if (returned == 0 || next_start > total) NULL else next_start
 }
 
 
