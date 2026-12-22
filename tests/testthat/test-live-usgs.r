@@ -41,6 +41,56 @@ test_that("live M2M login, dataset-search, scene-search, and logout succeed", {
   expect_true(length(m2m_scene_records(resps[[1L]])) > 0L)
 })
 
+
+test_that("live M2M scene-metadata query and record parsing succeed", {
+  skip_if_not_live(c("USGS_M2M_USERNAME", "USGS_M2M_TOKEN"))
+  cfg <- m2m_config()
+
+  # 1. Login
+  session <- m2m_login(cfg) |> httr2::req_perform() |> m2m_data()
+  on.exit(
+    try(
+      m2m_logout(session, cfg) |> httr2::req_perform(),
+      silent = TRUE
+    ),
+    add = TRUE
+  )
+
+  # 2. Query metadata for a single permanent Landsat Collection 2 scene
+  # (Path 45, Row 28 - Columbia River Gorge / Hood River area)
+  known_entity_id <- "LC80450282021167LGN00"
+
+  meta_resp <- m2m_scene_metadata(
+    session = session,
+    dataset_name = "landsat_ot_c2_l2",
+    entity_id = known_entity_id,
+    config = cfg
+  ) |>
+    httr2::req_perform()
+
+  expect_equal(httr2::resp_status(meta_resp), 200L)
+
+  # 3. Verify m2m_scene_records unpacks the single live metadata record
+  records <- m2m_scene_records(meta_resp)
+
+  expect_type(records, "list")
+  expect_length(records, 1L)
+  expect_equal(records[[1L]]$entityId, known_entity_id)
+
+  # 4. Verify the live response integrates with downstream request builders
+  opts_req <- m2m_download_options(
+    session = session,
+    scene_responses = meta_resp,
+    dataset_name = "landsat_ot_c2_l2",
+    include_secondary = TRUE,
+    config = cfg
+  )
+
+  expect_s3_class(opts_req, "httr2_request")
+  expect_equal(opts_req$body$data$entityIds, I(known_entity_id))
+})
+
+
 test_that("live M2M cloud-native COG request and URL parsing succeed", {
   skip_if_not_live(c("USGS_M2M_USERNAME", "USGS_M2M_TOKEN"))
   cfg <- m2m_config()
