@@ -35,7 +35,7 @@ The [`targets`](https://cran.r-project.org/package=targets) package (see the [Us
 To balance API load and support reliable recovery, the pipeline separates **stable metadata discovery** from **on-demand raster ingestion**:
 
 1. **Temporal Partitioning (Branch Level 1):** Divides the multi-year study period into yearly or seasonal intervals to keep search payloads small and bounded.
-2. **Stable Scene Extraction:** Collapses discovered scene records into a list of permanent Landsat Product IDs (`scene_ids`).
+2. **Stable Scene Extraction:** Collapses discovered scene records into a vector of permanent USGS entity IDs (`all_scene_ids`).
 3. **On-Demand Band Ingestion (Branch Level 2):** Branches dynamically across each `scene_id`. Each branch requests fresh download URLs for that scene and streams the band rasters directly into a local, tracked `geotargets` cube.
 4. **Downstream Analysis (Branch Level 3):** Standard `targets` branches execute local analytical operations (such as NDWI calculation) directly against the cached raster cubes without triggering network calls.
 
@@ -99,13 +99,13 @@ This function searches the M2M catalog for a specific temporal window. Credentia
 #' Discover scenes for a specific temporal interval
 #'
 #' Scopes authentication in memory and returns a character vector of
-#' Landsat Product IDs matching the AOI, acquisition dates, and cloud filter.
+#' USGS entity IDs matching the AOI, acquisition dates, and cloud filter.
 fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15L) {
   cfg <- erosinr::m2m_config(user_agent = "erosinr-pipeline")
 
   # 1. Authenticate (session token remains strictly in memory)
-  session <- erosinr::m2m_login(cfg) |> 
-    httr2::req_perform() |> 
+  session <- erosinr::m2m_login(cfg) |>
+    httr2::req_perform() |>
     erosinr::m2m_data()
 
   on.exit(
@@ -130,27 +130,27 @@ fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15
     return(character())
   }
 
-  # 3. Extract scene display IDs
+  # 3. Extract scene entity IDs
   records <- purrr::list_flatten(purrr::map(scene_pages, erosinr::m2m_scene_records))
-  purrr::map_chr(records, "displayId")
+  purrr::map_chr(records, "entityId")
 }
 ```
 
 ### On-Demand Band Ingestion
 
-This function executes inside each branch during Level 2 dynamic branching. It receives a stable `scene_id`, requests current download URLs, streams bounding-box pixels across all bands, and returns an in-memory `terra::SpatRaster`. The [`geotargets`](https://cran.r-project.org/package=geotargets) package manages saving and tracking the resulting raster cube on disk:
+This function executes inside each branch during Level 2 dynamic branching. It receives a stable `scene_id`, fetches scene metadata and current download URLs, streams bounding-box pixels across all raster bands, and returns an in-memory `terra::SpatRaster`. The [`geotargets`](https://cran.r-project.org/package=geotargets) package manages saving and tracking the resulting raster cube on disk:
 
 ```{r}
 #' Acquire fresh signed URLs and stream all bands for a single scene
 #'
-#' Requests current signed URLs for a scene ID, crops each band to the AOI
-#' via /vsicurl/, and returns a multi-band SpatRaster.
+#' Requests current signed URLs for an entity ID, crops each raster band to
+#' the AOI via /vsicurl/, and returns a multi-band SpatRaster.
 download_scene_bands <- function(scene_id, aoi_vect) {
   cfg <- erosinr::m2m_config(user_agent = "erosinr-pipeline")
 
   # 1. Obtain temporary signed URLs on-demand
-  session <- erosinr::m2m_login(cfg) |> 
-    httr2::req_perform() |> 
+  session <- erosinr::m2m_login(cfg) |>
+    httr2::req_perform() |>
     erosinr::m2m_data()
 
   on.exit(
@@ -158,29 +158,40 @@ download_scene_bands <- function(scene_id, aoi_vect) {
     add = TRUE
   )
 
-  # 2. Retrieve secondary download options for this scene ID
-  opts_req <- erosinr::m2m_request(
-    endpoint = "download-options",
-    body = list(
-      datasetName = "landsat_ot_c2_l2",
-      entityIds = I(scene_id),
-      includeSecondaryFileGroups = TRUE
-    ),
+  # 2. Retrieve scene metadata and secondary download options for this entity ID
+  meta_resp <- erosinr::m2m_scene_metadata(
     session = session,
+    dataset_name = "landsat_ot_c2_l2",
+    entity_id = scene_id,
     config = cfg
-  )
-  opts_resp <- httr2::req_perform(opts_req)
+  ) |>
+    httr2::req_perform()
 
-  # 3. Request unbundled band assets (bands = NULL requests all available bands)
-  cloud_req <- erosinr::m2m_cloud_request(
+  opts_resp <- erosinr::m2m_download_options(
+    session = session,
+    scene_responses = meta_resp,
+    dataset_name = "landsat_ot_c2_l2",
+    include_secondary = TRUE,
+    config = cfg
+  ) |>
+    httr2::req_perform()
+
+  # 3. Request unbundled band assets (bands = NULL requests all available assets)
+  cloud_resp <- erosinr::m2m_cloud_request(
     session = session,
     options_resp = opts_resp,
     bands = NULL,
     label = paste0("stream-", scene_id),
     config = cfg
-  )
-  cloud_resp <- httr2::req_perform(cloud_req)
+  ) |>
+    httr2::req_perform()
+
   scene_urls <- erosinr::m2m_cloud_urls(cloud_resp, bands = NULL)[[1L]]
+
+  # Keep only GeoTIFF science and QA bands (excludes _ANG.txt, _MTL.txt, etc.)
+  is_raster_band <- grepl("\\.TIF(\\?|$)", scene_urls, ignore.case = TRUE) &
+    grepl("_(SR_B[0-9]|ST_B[0-9]+|QA_PIXEL|QA_RADSAT)", names(scene_urls))
+  scene_urls <- scene_urls[is_raster_band]
 
   # 4. Stream and crop bands using GDAL HTTP range requests
   terra::setGDALconfig("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
@@ -289,7 +300,6 @@ list(
     scene_cubes,
     download_scene_bands(all_scene_ids, aoi_vect),
     pattern = map(all_scene_ids),
-    iteration = "list",
     error = "continue",
     resources = tar_resources(crew = tar_resources_crew(controller = "usgs_api"))
   ),
@@ -299,8 +309,7 @@ list(
   tar_terra_rast(
     ndwi_cubes,
     compute_scene_ndwi(scene_cubes),
-    pattern = map(scene_cubes),
-    iteration = "list"
+    pattern = map(scene_cubes)
   )
 )
 ```
