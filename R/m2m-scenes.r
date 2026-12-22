@@ -134,15 +134,37 @@ m2m_next_scene_req <- function(resp, req) {
   req
 }
 
-#' Extract scene records from an M2M scene-search response
+
+#' Extract scene records from an M2M response
 #'
-#' @param resp An `httr2_response` from `scene-search`.
+#' Extracts the list of scene records from either a paginated `scene-search`
+#' response or a single-record `scene-metadata` response.
+#'
+#' @param resp An `httr2_response` object returned by an M2M request.
 #'
 #' @return A list of scene record lists.
 #' @export
 m2m_scene_records <- function(resp) {
-  m2m_data(resp)[["results"]]
+  data <- m2m_data(resp)
+
+  if ("results" %in% names(data)) {
+    # Case 1: scene-search response
+    if (is.null(data$results)) list() else data$results
+  } else if ("entityId" %in% names(data)) {
+    # Case 2: scene-metadata response
+    list(data)
+  } else {
+    # Case 3: Unrecognized payload structure
+    stop(
+      "Unrecognized M2M response payload structure. ",
+      "Expected fields 'results' (search) or 'entityId' (metadata). ",
+      "Found fields: ",
+      paste(encodeString(nm), collapse = ", "),
+      call. = FALSE
+    )
+  }
 }
+
 
 #' Compute the next one-based offset, or NULL on the last page
 #' @noRd
@@ -160,4 +182,30 @@ next_scene_start <- function(resp, starting_number) {
 
   next_start <- as.double(starting_number) + returned
   if (returned == 0 || next_start > total) NULL else next_start
+}
+
+
+#' Build an M2M scene-metadata request
+#'
+#' @inheritParams m2m_request
+#' @param dataset_name M2M dataset identifier (e.g., "landsat_ot_c2_l2").
+#' @param entity_id Character scalar USGS entity ID.
+#'
+#' @return An [httr2::request()] object.
+#' @export
+m2m_scene_metadata <- function(
+  session,
+  dataset_name,
+  entity_id,
+  config = m2m_config()
+) {
+  m2m_request(
+    endpoint = "scene-metadata",
+    body = list(
+      datasetName = nonempty_string(dataset_name, "dataset_name"),
+      entityId = nonempty_string(entity_id, "entity_id")
+    ),
+    session = session,
+    config = config
+  )
 }
