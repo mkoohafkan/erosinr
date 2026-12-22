@@ -14,7 +14,13 @@ tar_option_set(
     "purrr",
     "tibble"
   ),
-  controller = crew_controller_local(workers = 4)
+  controller = crew::crew_controller_group(
+    # Primary controller for standard targets (named "default")
+    crew::crew_controller_local(name = "default", workers = 4),
+    # Dedicated single-worker controller for USGS requests
+    crew::crew_controller_local(name = "usgs_api", workers = 1)
+  ),
+  workspace_on_error = TRUE
 )
 
 
@@ -24,7 +30,7 @@ tar_source()
 # 3. Target list definition (Pipeline DAG)
 list(
   # Spatial study area boundary
-  tar_target(
+  tar_terra_vect(
     aoi_vect,
     terra::as.polygons(
       terra::ext(-121.515, -121.498, 45.711, 45.724),
@@ -36,21 +42,19 @@ list(
   tar_target(
     date_intervals,
     tibble(
-      start_date = c(
-        "2021-06-01",
-        "2022-06-01",
-        "2023-06-01",
-        "2024-06-01"
+      start_date = seq.Date(
+        as.Date("2021-01-01"),
+        as.Date("2024-10-01"),
+        by = "3 months"
       ),
-      end_date = c(
-        "2021-08-31",
-        "2022-08-31",
-        "2023-08-31",
-        "2024-08-31"
-      )
+      end_date = seq.Date(
+        as.Date("2021-04-01"),
+        as.Date("2025-01-01"),
+        by = "3 months"
+      ) -
+        1
     )
   ),
-
   # Discover scene IDs per interval (branches over date_intervals)
   tar_target(
     interval_scenes,
@@ -58,10 +62,13 @@ list(
       aoi_vect = aoi_vect,
       start_date = date_intervals$start_date,
       end_date = date_intervals$end_date,
-      max_cloud = 15
+      max_cloud = 15L
     ),
     pattern = map(date_intervals),
-    iteration = "list"
+    iteration = "list",
+    resources = tar_resources(
+      crew = tar_resources_crew(controller = "usgs_api")
+    )
   ),
 
   # Aggregate and deduplicate discovered scene IDs across intervals
@@ -79,7 +86,9 @@ list(
     download_scene_bands(all_scene_ids, aoi_vect),
     pattern = map(all_scene_ids),
     iteration = "list",
-    error = "continue"
+    resources = tar_resources(
+      crew = tar_resources_crew(controller = "usgs_api")
+    )
   ),
 
   # Compute NDWI locally on each cached raster cube (Branch Level 3)

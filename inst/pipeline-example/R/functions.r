@@ -1,3 +1,19 @@
+get_session <- function(path) {
+  if (file.exists(session)) {
+    readLines(path, warn = FALSE)
+  } else {
+    session
+  }
+}
+
+set_session <- function(path) {
+  cfg <- erosinr::m2m_config(user_agent = "erosinr-pipeline")
+  session <- erosinr::m2m_login(cfg) |>
+    httr2::req_perform() |>
+    erosinr::m2m_data()
+  writeLines(session, path)
+}
+
 #' Discover scenes for a specific temporal interval
 #'
 #' Scopes authentication in memory and returns a character vector of unique
@@ -13,36 +29,35 @@ fetch_interval_scenes <- function(
   aoi_vect,
   start_date,
   end_date,
-  max_cloud = 15
+  max_cloud = 15L,
+  session = NULL
 ) {
   cfg <- erosinr::m2m_config(user_agent = "erosinr-pipeline")
 
   # 1. Authenticate (session token remains strictly in memory)
-  session <- erosinr::m2m_login(cfg) |>
-    httr2::req_perform() |>
-    erosinr::m2m_data()
+  if (is.null(session)) {
+    session <- erosinr::m2m_login(cfg) |>
+      httr2::req_perform() |>
+      erosinr::m2m_data()
 
-  on.exit(
-    try(
-      erosinr::m2m_logout(session, cfg) |> httr2::req_perform(),
-      silent = TRUE
-    ),
-    add = TRUE
-  )
+    on.exit(
+      try(
+        erosinr::m2m_logout(session, cfg) |> httr2::req_perform(),
+        silent = TRUE
+      ),
+      add = TRUE
+    )
+  } else {
+    session <- get_session(session)
+  }
 
-  # 2. Convert spatial polygon to M2M GeoJSON geometry structure
-  aoi_geom <- list(
-    type = "Polygon",
-    coordinates = list(terra::crds(aoi_vect))
-  )
-
-  # 3. Query scenes for this interval
+  # 2. Query scenes for this interval
   scene_pages <- erosinr::m2m_search_scenes(
     session = session,
-    aoi_geometry = aoi_geom,
+    aoi = aoi_vect,
     dataset_name = "landsat_ot_c2_l2",
-    start_date = start_date,
-    end_date = end_date,
+    start_date = as.character(start_date),
+    end_date = as.character(end_date),
     max_cloud = max_cloud,
     page_size = 50L,
     config = cfg
