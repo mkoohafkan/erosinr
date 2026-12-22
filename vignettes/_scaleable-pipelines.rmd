@@ -19,13 +19,14 @@ knitr::opts_chunk$set(
 
 Acquiring satellite imagery across multi-year time series or regional spatial extents introduces several operational challenges:
 
-* **Transient Network Errors:** Intermittent socket timeouts and gateway drops occur frequently over long acquisition runs. An error on scene 85 should not discard data or restart the pipeline from scene 1.
+* **API Concurrency Limits:** The USGS M2M API restricts concurrent requests per account. Firing simultaneous searches or logins from multiple workers can trigger server-side errors, so API calls need to be rate-limited independently from local compute.
+* **Transient Network Errors:** Intermittent socket timeouts and gateway drops occur over long acquisition runs. An error on scene 85 should not discard data or restart the pipeline from scene 1.
 * **Large Query Payloads:** Querying years of metadata in a single API call creates large pagination chains prone to gateway timeouts.
 * **Credential Protection:** Authentication tokens must remain strictly in memory and should not be serialized to disk inside cached workflow objects.
 * **URL Signature Expiry:** Pre-signed cloud storage download URLs carry cryptographic signatures that expire within hours. Branching on temporary URLs causes stale-link errors when resuming a pipeline later.
-* **Spatial Tracking:** Spatial raster files on disk must be verified and tracked so downstream calculations rerun only when upstream data changes.
+* **Spatial Tracking:** Spatial vector and raster files on disk must be verified and tracked so downstream calculations rerun only when upstream data changes.
 
-The [`targets`](https://cran.r-project.org/package=targets) package (see the [User Manual](https://books.ropensci.org/targets/)) coordinates these concerns through dependency tracking and dynamic branching. Paired with [`geotargets`](https://cran.r-project.org/package=geotargets) for native spatial raster caching and [`crew`](https://cran.r-project.org/package=crew) for background worker management, `erosinr` functions can be composed into resilient, automated data acquisition and analysis pipelines.
+The [`targets`](https://cran.r-project.org/package=targets) package (see the [User Manual](https://books.ropensci.org/targets/)) coordinates these concerns through dependency tracking and dynamic branching. Paired with [`geotargets`](https://cran.r-project.org/package=geotargets) for native spatial caching and [`crew`](https://cran.r-project.org/package=crew) for background worker management, `erosinr` functions can be composed into resilient, automated data acquisition and analysis pipelines.
 
 ---
 
@@ -88,6 +89,7 @@ To balance API load and support reliable recovery, the pipeline separates **stab
 ## 1. Defining Pipeline Functions (`R/pipeline_functions.R`)
 
 In `targets`, execution logic is organized into modular functions saved in the `R/` directory.
+Store your USGS M2M credentials in `.Renviron` so background `crew` workers can authenticate non-interactively.
 
 ### Interval Scene Discovery
 
@@ -96,8 +98,9 @@ This function searches the M2M catalog for a specific temporal window. Credentia
 ```{r}
 #' Discover scenes for a specific temporal interval
 #'
-#' Scopes authentication in memory and returns a list of scene records.
-fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15) {
+#' Scopes authentication in memory and returns a character vector of
+#' Landsat Product IDs matching the AOI, acquisition dates, and cloud filter.
+fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15L) {
   cfg <- erosinr::m2m_config(user_agent = "erosinr-pipeline")
 
   # 1. Authenticate (session token remains strictly in memory)
@@ -115,8 +118,8 @@ fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15
     session = session,
     aoi = aoi_vect,
     dataset_name = "landsat_ot_c2_l2",
-    start_date = start_date,
-    end_date = end_date,
+    start_date = as.character(start_date),
+    end_date = as.character(end_date),
     max_cloud = max_cloud,
     page_size = 50L,
     config = cfg
@@ -127,7 +130,7 @@ fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15
     return(character())
   }
 
-  # 3. Extract unique scene display IDs
+  # 3. Extract scene display IDs
   records <- purrr::list_flatten(purrr::map(scene_pages, erosinr::m2m_scene_records))
   purrr::map_chr(records, "displayId")
 }
@@ -215,7 +218,9 @@ compute_scene_ndwi <- function(cube) {
 
 ## 2. Pipeline Specification (`_targets.R`)
 
-The `_targets.R` file defines the pipeline DAG, configures worker parallelism with `crew`, and specifies the dynamic branching rules:
+The `_targets.R` file defines the pipeline DAG, configures a `crew` controller group, and specifies the dynamic branching rules.
+Using `crew_controller_group()`, USGS M2M targets are routed to a single-worker `"usgs_api"` controller to avoid API concurrency limits,
+while local analysis runs across 4 workers on the `"default"` controller:
 
 ```{r}
 # _targets.R
@@ -225,10 +230,13 @@ library(geotargets)
 library(crew)
 library(tibble)
 
-# 1. Parallel execution and package environment
+# 1. Worker controllers and package environment
 tar_option_set(
   packages = c("erosinr", "httr2", "terra", "geotargets", "purrr", "tibble"),
-  controller = crew_controller_local(workers = 4)
+  controller = crew::crew_controller_group(
+    crew::crew_controller_local(name = "default", workers = 4),
+    crew::crew_controller_local(name = "usgs_api", workers = 1)
+  )
 )
 
 # 2. Load modular pipeline functions
@@ -236,7 +244,7 @@ tar_source()
 
 list(
   # Define spatial study area
-  tar_target(
+  tar_terra_vect(
     aoi_vect,
     terra::as.polygons(
       terra::ext(-121.515, -121.498, 45.711, 45.724),
@@ -260,10 +268,11 @@ list(
       aoi_vect = aoi_vect,
       start_date = date_intervals$start_date,
       end_date = date_intervals$end_date,
-      max_cloud = 15
+      max_cloud = 15L
     ),
     pattern = map(date_intervals),
-    iteration = "list"
+    iteration = "list",
+    resources = tar_resources(crew = tar_resources_crew(controller = "usgs_api"))
   ),
 
   # Aggregate and deduplicate discovered scene IDs
@@ -281,11 +290,12 @@ list(
     download_scene_bands(all_scene_ids, aoi_vect),
     pattern = map(all_scene_ids),
     iteration = "list",
-    error = "continue"
+    error = "continue",
+    resources = tar_resources(crew = tar_resources_crew(controller = "usgs_api"))
   ),
 
   # Compute NDWI on each cached raster cube (Branch Level 3)
-  # Operates entirely on disk-cached rasters without network access.
+  # Runs in parallel on the 4-worker "default" controller.
   tar_terra_rast(
     ndwi_cubes,
     compute_scene_ndwi(scene_cubes),
@@ -303,7 +313,7 @@ list(
 
 Transient network errors can occur during large downloads. Setting `error = "continue"` on `scene_cubes` ensures that a failure in one branch does not terminate the remaining tasks:
 
-1. **Failure Isolation:** If Scene 14 fails due to an HTTP timeout, `targets` marks Branch 14 as failed while continuing Branches 15 through 80 across the worker pool.
+1. **Failure Isolation:** If Scene 14 fails due to an HTTP timeout, `targets` marks Branch 14 as failed while continuing Branches 15 through 80.
 2. **Identifying Errors:** Failed branches can be queried after execution:
    ```{r}
    targets::tar_errored()
@@ -314,12 +324,12 @@ Transient network errors can occur during large downloads. Setting `error = "con
    ```
    skips completed branches (verified by `geotargets` hashes) and attempts only those that failed or were skipped. Because branching relies on static `scene_ids`, valid cached rasters remain intact.
 
-### Parallel Load Balancing
+### Scoped Concurrency with Controller Groups
 
-Setting `controller = crew_controller_local(workers = 4)` coordinates execution across 4 local worker processes:
+Pairing a single-worker `"usgs_api"` controller with a 4-worker `"default"` controller keeps M2M requests sequential without blocking the rest of the pipeline:
 
-* Dynamic branches are queued and assigned to workers as previous tasks complete.
-* Because each worker obtains and streams from its own endpoint connections, transfers run in parallel without competing for shared locks.
+* `interval_scenes` and `scene_cubes` execute one branch at a time on `"usgs_api"`, staying within USGS M2M concurrency limits.
+* As soon as a scene cube finishes downloading, `targets` immediately schedules its downstream `ndwi_cubes` branch onto the 4-worker `"default"` pool while the next scene downloads.
 
 ---
 
