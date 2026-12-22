@@ -85,7 +85,6 @@ list(
     scene_cubes,
     download_scene_bands(all_scene_ids, aoi_vect),
     pattern = map(all_scene_ids),
-    iteration = "list",
     resources = tar_resources(
       crew = tar_resources_crew(controller = "usgs_api")
     )
@@ -96,7 +95,6 @@ list(
   tar_terra_rast(
     ndwi_cubes,
     compute_scene_ndwi(scene_cubes),
-    pattern = map(scene_cubes),
-    iteration = "list"
+    pattern = map(scene_cubes)
   )
 )
