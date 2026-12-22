@@ -2,16 +2,17 @@
 % Please edit documentation in R/m2m-scenes.r
 \name{m2m_scene_records}
 \alias{m2m_scene_records}
-\title{Extract scene records from an M2M scene-search response}
+\title{Extract scene records from an M2M response}
 \usage{
 m2m_scene_records(resp)
 }
 \arguments{
-\item{resp}{An \code{httr2_response} from \code{scene-search}.}
+\item{resp}{An \code{httr2_response} object returned by an M2M request.}
 }
 \value{
 A list of scene record lists.
 }
 \description{
-Extract scene records from an M2M scene-search response
+Extracts the list of scene records from either a paginated \code{scene-search}
+response or a single-record \code{scene-metadata} response.
 }
