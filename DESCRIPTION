@@ -1,9 +1,14 @@
 Package: erosinr
-Title: What the Package Does (One Line, Title Case)
-Version: 0.0.0.9000
+Title: R Interface to the USGS/EROS Machine-to-Machine (M2M) API
+Version: 0.1-0
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+    person("Michael", "Koohafkan", , "michael.koohafkan@gmail.com", role = c("aut", "cre"))
+Description: provides sans-I/O request builders and response parsers
+    for the USGS Machine-to-Machine (M2M) API (<https://m2m.cr.usgs.gov/>).
+    Package functionsconstruct `httr2` request objects and parse `httr2`
+    response objects, leaving the execution of web queries entirely up to the
+    caller. This architecture makes it straightforward to integrate USGS
+    discovery and download pipelines into custom scripts and workflow managers.
 License: GPL (>= 3)
 Depends: R (>= 4.1.0)
 Imports:
