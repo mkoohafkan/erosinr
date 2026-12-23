@@ -85,9 +85,10 @@ plot(b3_cropped)
 For comprehensive tutorials, see the package vignettes:
 
 - **Scene Discovery and Bulk Downloads:** `vignette("scene-discovery")`  
-  Covers discrete product bundles, lifecycle management with `m2m_download_plan()`, polling queues, and verifying completed transfers.
+  Covers discrete product bundles, lifecycle management with `m2m_download_plan()`, polling queues, and verifying completed transfers. The workflow is demonstrated for Landsat products.
 - **Support for Other Datasets:** `vignette("other-products")`
+  Demonstrates workflows for querying other products such as NAIP and orthoimagery.
 - **Cloud-Native COG Streaming:** `vignette("cloud-native-landsat")`  
-  A detailed guide on querying individual band assets and streaming subset rasters directly into `terra` using GDAL `/vsicurl/` byte-range requests.
+  A detailed guide on querying individual Landsat band assets and streaming subset rasters directly into `terra` using GDAL `/vsicurl/` byte-range requests.
 - **Reproducible Pipelines with targets:** `vignette("scaleable-pipelines")`  
   Demonstrates how to build scalable, fault-tolerant satellite ingestion pipelines with dynamic branching and [geotargets](https://cran.r-project.org/package=geotargets).
