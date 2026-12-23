@@ -25,7 +25,6 @@ USGS distributes Landsat Collection 2 Level-2 science products as **Cloud-Optimi
 [Search Scenes] ➔ [Fetch Secondary Options] ➔ [Extract Cloud URLs] ➔ [terra::rast()]
 ```
 
----
 
 ## Prerequisites
 
@@ -54,7 +53,6 @@ library(terra)
 library(purrr)
 ```
 
----
 
 ## Step 1: Define the Study Area
 
@@ -68,7 +66,6 @@ aoi_vect <- terra::as.polygons(
 )
 ```
 
----
 
 ## Step 2: Discover Scenes with M2M
 
@@ -103,7 +100,6 @@ scene_records <- purrr::list_flatten(map(scene_pages, m2m_scene_records))
 purrr::map_chr(scene_records, "displayId")
 ```
 
----
 
 ## Step 3: Retrieve Streaming Cloud URLs
 
@@ -143,7 +139,6 @@ names(cog_urls)
 cog_urls[[1L]]
 ```
 
----
 
 ## Step 4: Stream and Calculate an NDWI Time Series
 
@@ -196,7 +191,6 @@ water_pal <- colorRampPalette(c("#8c510a", "#f6e8c3", "#c7eae5", "#01665e"))(50)
 plot(ndwi_stack, col = water_pal, range = c(-0.45, 0.2))
 ```
 
----
 
 ## Step 5: Close the Session
 
@@ -207,7 +201,6 @@ m2m_logout(session, cfg) |>
   req_perform()
 ```
 
----
 
 ## Best Practices
 

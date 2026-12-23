@@ -18,9 +18,22 @@ This vignette demonstrates the core workflow for discovering satellite scenes an
 
 The workflow follows a Sans-I/O pattern: functions construct `httr2` request objects and parse response structures, leaving execution (`req_perform()`) in the user's control.
 
----
 
-## 1. Prerequisites and Authentication
+## Summary of Core Functions
+
+| Function | Role |
+| :--- | :--- |
+| `m2m_config()` | Defines API base URLs, local download paths, and client headers. |
+| `m2m_login()` / `m2m_logout()` | Manages session lifecycle. |
+| `m2m_search_scenes()` / `m2m_next_scene_req()` | Handles paginated scene discovery over spatial and temporal filters. |
+| `m2m_download_options()` / `m2m_select_products()` | Discovers and filters available product archives. |
+| `m2m_download_plan()` | Initializes the download tracking plan (`ready`, `pending`, `completed`). |
+| `m2m_plan_reconcile()` | Updates plan status using verified files already present on disk. |
+| `m2m_retrieve_downloads()` / `m2m_plan_update()` | Polls and updates queued or preparing items. |
+| `m2m_plan_complete()` | Validates completed downloads and updates queue states. |
+
+
+## Step 1. Prerequisites and Authentication
 
 Load `erosinr` and its core dependencies:
 
@@ -54,9 +67,8 @@ session <- m2m_login(cfg) |>
 
 The resulting `session` token is retained in memory and passed explicitly to downstream request builders.
 
----
 
-## 2. Defining an Area of Interest and Searching Scenes
+## Step 2. Defining an Area of Interest and Searching Scenes
 
 Define your spatial extent using `terra` and extract the coordinates required by the M2M search schema:
 
@@ -87,9 +99,8 @@ scene_ids <- purrr::map_chr(records, "displayId")
 print(scene_ids)
 ```
 
----
 
-## 3. Product Selection
+## Step 3. Product Selection
 
 After discovering candidate scenes, query M2M for available download packages and select the desired product:
 
@@ -112,9 +123,8 @@ selected_products <- m2m_select_products(
 
 `m2m_select_products()` ensures exactly one unique product entry per scene entity ID and validates that each selected product is marked available by the server.
 
----
 
-## 4. Managing the Download Plan
+## Step 4. Managing the Download Plan
 
 `erosinr` uses an S3 class, `m2m_download_plan`, to track files across three lifecycle states:
 
@@ -204,9 +214,8 @@ print(plan)
 
 Successful downloads transition to `completed`, while any failed jobs remain in `ready` for subsequent retries.
 
----
 
-## 5. Ending the Session
+## Step 5. Ending the Session
 
 Close the authenticated session when tasks are complete:
 
@@ -214,18 +223,3 @@ Close the authenticated session when tasks are complete:
 m2m_logout(session, cfg) |>
   req_perform()
 ```
-
----
-
-## Summary of Core Functions
-
-| Function | Role |
-| :--- | :--- |
-| `m2m_config()` | Defines API base URLs, local download paths, and client headers. |
-| `m2m_login()` / `m2m_logout()` | Manages session lifecycle. |
-| `m2m_search_scenes()` / `m2m_next_scene_req()` | Handles paginated scene discovery over spatial and temporal filters. |
-| `m2m_download_options()` / `m2m_select_products()` | Discovers and filters available product archives. |
-| `m2m_download_plan()` | Initializes the download tracking plan (`ready`, `pending`, `completed`). |
-| `m2m_plan_reconcile()` | Updates plan status using verified files already present on disk. |
-| `m2m_retrieve_downloads()` / `m2m_plan_update()` | Polls and updates queued or preparing items. |
-| `m2m_plan_complete()` | Validates completed downloads and updates queue states. |
