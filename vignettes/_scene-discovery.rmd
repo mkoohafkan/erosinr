@@ -24,7 +24,7 @@ The workflow follows a Sans-I/O pattern: functions construct `httr2` request obj
 
 Load `erosinr` and its core dependencies:
 
-```{r}
+```{r, echo = FALSE}
 library(erosinr)
 library(httr2)
 library(terra)

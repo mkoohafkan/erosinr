@@ -139,7 +139,7 @@ dl_resp <- req_perform(dl_req)
 
 plan <- m2m_download_plan(dl_resp, selected_products, config = cfg)
 print(plan)
-#> <m2m_download_plan>
+#> <m2m_download_plan [hood-river-quickstart]>
 #>   ready: 2 | pending: 0 | completed: 0
 ```
 
@@ -151,7 +151,7 @@ Each entry in `plan$ready` contains an unauthenticated `httr2_request`, destinat
 ``` r
 str(plan$ready[[1L]])
 #> List of 3
-#>  $ download_id: int 1073568876
+#>  $ download_id: int 1075360817
 #>  $ request    :List of 8
 #>   ..$ url     : chr "https://landsatlook.usgs.gov/gen-bundle?landsat_product_id=LC08_L2SP_045028_20240811_20240815_02_T1&requestSign"| __truncated__
 #>   ..$ method  : NULL
@@ -161,9 +161,9 @@ str(plan$ready[[1L]])
 #>   ..$ options :List of 1
 #>   .. ..$ useragent: chr "erosinr-quickstart"
 #>   ..$ policies: list()
-#>   ..$ state   :<environment: 0x0000019c93171158> 
+#>   ..$ state   :<environment: 0x0000019f42c4ff58> 
 #>   ..- attr(*, "class")= chr "httr2_request"
-#>  $ path       : chr "C:\\Users\\G2ECHMCK\\AppData\\Local\\Temp\\1\\Rtmpc3UdYV/landsat_bundles/LC08_L2SP_045028_20240811_20240815_02_T1.zip"
+#>  $ path       : chr "C:\\Users\\G2ECHMCK\\AppData\\Local\\Temp\\1\\RtmpA7NSH5/landsat_bundles/LC08_L2SP_045028_20240811_20240815_02_T1.zip"
 ```
 
 Because these job requests are unauthenticated file requests (separate from M2M API requests), they can be passed directly to standard transfer utilities (such as `req_perform()` or `req_perform_parallel()`) in any downstream workflow or workflow management framework.
@@ -197,7 +197,7 @@ If any products return in `plan$pending`, poll using `m2m_retrieve_downloads()` 
 if (length(plan$pending) > 0L) {
   retrieve_resp <- m2m_retrieve_downloads(
     session = session,
-    label = "hood-river-quickstart",
+    plan = plan,
     config = cfg
   ) |>
     req_perform()
@@ -222,7 +222,7 @@ responses <- purrr::map(plan$ready, function(job) {
 # m2m_plan_complete() validates HTTP 200 status and non-empty file size
 plan <- m2m_plan_complete(plan, responses)
 print(plan)
-#> <m2m_download_plan>
+#> <m2m_download_plan [hood-river-quickstart]>
 #>   ready: 0 | pending: 0 | completed: 2
 ```
 
