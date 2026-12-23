@@ -12,8 +12,6 @@ m2m_download_plan(resp, products, config = m2m_config())
 \item{products}{Selected product records from \code{\link[=m2m_select_products]{m2m_select_products()}}.}
 
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
-
-\item{label}{Optional character scalar tracking label or identifier.}
 }
 \value{
 A \code{m2m_download_plan} object with \code{service = "m2m"}.

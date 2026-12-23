@@ -178,7 +178,7 @@ m2m_scene_records <- function(resp) {
       "Unrecognized M2M response payload structure. ",
       "Expected fields 'results' (search) or 'entityId' (metadata). ",
       "Found fields: ",
-      paste(encodeString(nm), collapse = ", "),
+      paste(encodeString(names(data)), collapse = ", "),
       call. = FALSE
     )
   }

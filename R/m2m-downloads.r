@@ -174,8 +174,6 @@ m2m_retrieve_downloads <- function(
 #' @param resp An `httr2_response` from `download-request`.
 #' @param products Selected product records from [m2m_select_products()].
 #' @param config Configuration object from [m2m_config()].
-#' @param label Optional character scalar tracking label or identifier.
-
 #'
 #' @return A `m2m_download_plan` object with `service = "m2m"`.
 #' @export
