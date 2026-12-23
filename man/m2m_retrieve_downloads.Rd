@@ -4,12 +4,12 @@
 \alias{m2m_retrieve_downloads}
 \title{Build an M2M download-retrieve request for pending downloads}
 \usage{
-m2m_retrieve_downloads(session, label, config = m2m_config())
+m2m_retrieve_downloads(session, plan, config = m2m_config())
 }
 \arguments{
 \item{session}{Optional M2M session token from \code{\link[=m2m_login]{m2m_login()}}.}
 
-\item{label}{Download label used to group and later retrieve pending items.}
+\item{plan}{A \code{m2m_download_plan} object created by \code{\link[=m2m_download_plan]{m2m_download_plan()}}.}
 
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 }

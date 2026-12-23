@@ -176,7 +176,7 @@ If any products return in `plan$pending`, poll using `m2m_retrieve_downloads()` 
 if (length(plan$pending) > 0L) {
   retrieve_resp <- m2m_retrieve_downloads(
     session = session,
-    label = "hood-river-quickstart",
+    plan = plan,
     config = cfg
   ) |>
     req_perform()

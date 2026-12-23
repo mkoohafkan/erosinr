@@ -12,6 +12,7 @@ mock_m2m_resp <- function(
   data = NULL,
   error_code = NULL,
   error_message = NULL,
+  request = NULL,
   status = 200L
 ) {
   payload <- list(
@@ -19,7 +20,8 @@ mock_m2m_resp <- function(
     errorMessage = error_message,
     data = data
   )
-  httr2::response(
+
+  resp <- httr2::response(
     status_code = status,
     headers = list("Content-Type" = "application/json"),
     body = charToRaw(jsonlite::toJSON(
@@ -28,4 +30,11 @@ mock_m2m_resp <- function(
       null = "null"
     ))
   )
+
+  if (!is.null(request)) {
+    resp$request <- httr2::request("") |>
+      httr2::req_body_json(request)
+  }
+
+  resp
 }

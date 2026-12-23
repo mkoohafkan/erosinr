@@ -53,7 +53,8 @@ test_that("m2m_download_plan correctly parses preparing and available items", {
           productId = "prod_1"
         )
       )
-    )
+    ),
+    request = list(label = "mock-download")
   )
 
   plan <- m2m_download_plan(mock_resp, products, cfg)

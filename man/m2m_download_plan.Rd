@@ -4,7 +4,7 @@
 \alias{m2m_download_plan}
 \title{Initialize a download plan from an M2M download-request response}
 \usage{
-m2m_download_plan(resp, products, config = m2m_config(), label = NULL)
+m2m_download_plan(resp, products, config = m2m_config())
 }
 \arguments{
 \item{resp}{An \code{httr2_response} from \code{download-request}.}
