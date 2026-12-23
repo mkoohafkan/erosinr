@@ -15,4 +15,9 @@ withr::with_dir("vignettes", {
     "_scene-discovery.rmd",
     "scene-discovery.rmd"
   )
+
+  knitr::knit(
+    "_other-products.rmd",
+    "other-products.rmd"
+  )
 })
