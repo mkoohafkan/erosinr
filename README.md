@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/mkoohafkan/erosinr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/mkoohafkan/erosinr/actions/workflows/R-CMD-check.yaml)
+[![Test Coverage](https://raw.githubusercontent.com/mkoohafkan/erosinr/refs/heads/gh-test-coverage/coverage.svg)](https://github.com/mkoohafkan/erosinr/blob/gh-test-coverage/coverage.md)
 <!-- badges: end -->
 
 **erosinr** provides sans-I/O request builders and response parsers for the USGS Machine-to-Machine (M2M) API using [httr2](https://cran.r-project.org/package=httr2).
