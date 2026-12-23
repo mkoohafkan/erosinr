@@ -2,16 +2,16 @@
 
 ## Authors
 
-- **First Last**. Author, maintainer.
+- **Michael Koohafkan**. Author, maintainer.
 
 ## Citation
 
-Last F (2026). *erosinr: What the Package Does (One Line, Title Case)*.
-R package version 0.0.0.9000.
+Koohafkan M (2026). *erosinr: R Interface to the USGS/EROS
+Machine-to-Machine (M2M) API*. R package version 0.1-0.
 
     @Manual{,
-      title = {erosinr: What the Package Does (One Line, Title Case)},
-      author = {First Last},
+      title = {erosinr: R Interface to the USGS/EROS Machine-to-Machine (M2M) API},
+      author = {Michael Koohafkan},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1-0},
     }
