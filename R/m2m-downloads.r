@@ -151,6 +151,13 @@ m2m_retrieve_downloads <- function(
   plan,
   config = m2m_config()
 ) {
+  # Strict type validation
+  if (!inherits(plan, "m2m_download_plan")) {
+    stop(
+      "'plan' must be a valid m2m_download_plan object.",
+      call. = FALSE
+    )
+  }
   label <- plan$label
   m2m_request(
     endpoint = "download-retrieve",
