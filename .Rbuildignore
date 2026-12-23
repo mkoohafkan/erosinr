@@ -11,3 +11,4 @@
 ^LICENSE\.md$
 ^\.vscode$
 ^[.]?air[.]toml$
+^pkgdown$

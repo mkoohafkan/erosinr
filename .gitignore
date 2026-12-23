@@ -33,3 +33,4 @@ src/*.so
 src/*.dll
 .Rproj.user
 inst/doc
+docs
