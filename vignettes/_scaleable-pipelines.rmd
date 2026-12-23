@@ -28,7 +28,6 @@ Acquiring satellite imagery across multi-year time series or regional spatial ex
 
 The [`targets`](https://cran.r-project.org/package=targets) package (see the [User Manual](https://books.ropensci.org/targets/)) coordinates these concerns through dependency tracking and dynamic branching. Paired with [`geotargets`](https://cran.r-project.org/package=geotargets) for native spatial caching and [`crew`](https://cran.r-project.org/package=crew) for background worker management, `erosinr` functions can be composed into resilient, automated data acquisition and analysis pipelines.
 
----
 
 ## Pipeline Architecture
 
@@ -84,9 +83,8 @@ To balance API load and support reliable recovery, the pipeline separates **stab
   └─────────────────────────────────────────────────────────────────────────┘
 ```
 
----
 
-## 1. Defining Pipeline Functions (`R/pipeline_functions.R`)
+## Defining Pipeline Functions (`R/pipeline_functions.R`)
 
 In `targets`, execution logic is organized into modular functions saved in the `R/` directory.
 Store your USGS M2M credentials in `.Renviron` so background `crew` workers can authenticate non-interactively.
@@ -138,7 +136,10 @@ fetch_interval_scenes <- function(aoi_vect, start_date, end_date, max_cloud = 15
 
 ### On-Demand Band Ingestion
 
-This function executes inside each branch during Level 2 dynamic branching. It receives a stable `scene_id`, fetches scene metadata and current download URLs, streams bounding-box pixels across all raster bands, and returns an in-memory `terra::SpatRaster`. The [`geotargets`](https://cran.r-project.org/package=geotargets) package manages saving and tracking the resulting raster cube on disk:
+This function executes inside each branch during Level 2 dynamic branching.
+It receives a stable `scene_id`, fetches scene metadata and current download URLs,
+streams bounding-box pixels across all raster bands, and returns an
+in-memory `terra::SpatRaster`.
 
 ```{r}
 #' Acquire fresh signed URLs and stream all bands for a single scene
@@ -225,11 +226,12 @@ compute_scene_ndwi <- function(cube) {
 }
 ```
 
----
 
-## 2. Pipeline Specification (`_targets.R`)
+## Pipeline Specification (`_targets.R`)
 
-The `_targets.R` file defines the pipeline DAG, configures a `crew` controller group, and specifies the dynamic branching rules.
+The `_targets.R` file defines the pipeline, configures a `crew` controller group, and specifies the dynamic branching rules.
+The [`geotargets`](https://cran.r-project.org/package=geotargets) package manages saving and tracking raster and vector outputs on disk
+via `tar_terra_vect()` and `tar_terra_rast()`.
 Using `crew_controller_group()`, USGS M2M targets are routed to a single-worker `"usgs_api"` controller to avoid API concurrency limits,
 while local analysis runs across 4 workers on the `"default"` controller:
 
@@ -313,54 +315,3 @@ list(
   )
 )
 ```
-
----
-
-## 3. Resilience, Resumption, and Load Balancing
-
-### Resuming After Failures
-
-Transient network errors can occur during large downloads. Setting `error = "continue"` on `scene_cubes` ensures that a failure in one branch does not terminate the remaining tasks:
-
-1. **Failure Isolation:** If Scene 14 fails due to an HTTP timeout, `targets` marks Branch 14 as failed while continuing Branches 15 through 80.
-2. **Identifying Errors:** Failed branches can be queried after execution:
-   ```{r}
-   targets::tar_errored()
-   ```
-3. **Targeted Resumption:** Re-running the pipeline:
-   ```{r}
-   targets::tar_make()
-   ```
-   skips completed branches (verified by `geotargets` hashes) and attempts only those that failed or were skipped. Because branching relies on static `scene_ids`, valid cached rasters remain intact.
-
-### Scoped Concurrency with Controller Groups
-
-Pairing a single-worker `"usgs_api"` controller with a 4-worker `"default"` controller keeps M2M requests sequential without blocking the rest of the pipeline:
-
-* `interval_scenes` and `scene_cubes` execute one branch at a time on `"usgs_api"`, staying within USGS M2M concurrency limits.
-* As soon as a scene cube finishes downloading, `targets` immediately schedules its downstream `ndwi_cubes` branch onto the 4-worker `"default"` pool while the next scene downloads.
-
----
-
-## 4. Downstream Analysis in the Pipeline
-
-Downstream targets follow standard `targets` patterns. Because `ndwi_cubes` branches directly over `scene_cubes`, the index calculation executes locally without any network overhead:
-
-```{r}
-library(targets)
-library(terra)
-
-# Inspect pipeline execution status
-tar_progress()
-
-# Read the completed NDWI raster cubes
-ndwi_rasters <- tar_read(ndwi_cubes)
-
-# Visualize the first completed scene result
-plot(ndwi_rasters[[1L]], main = "Hood River NDWI (Pipeline Output)", range = c(-0.45, 0.20))
-```
-
-Because `targets` tracks dependencies at each step:
-
-* Modifying index formulas or adding new analytical targets (e.g., NDVI or land surface temperature) executes **only** the calculation step.
-* The upstream `scene_cubes` targets remain cached on disk and will not trigger repeated remote data transfers.
