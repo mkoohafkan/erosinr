@@ -9,7 +9,6 @@
 
 Functions in **erosinr** construct `httr2` request objects and parse `httr2` response objects, leaving the execution (such as `req_perform()`, iteration, throttling, and parallelism) entirely up to the caller. This architecture makes it straightforward to integrate USGS discovery and download pipelines into custom scripts and workflow managers like [targets](https://cran.r-project.org/package=targets).
 
----
 
 ## Prerequisites
 
@@ -24,7 +23,6 @@ USGS_M2M_TOKEN="your_64_character_application_token"
 
 > **Note:** `USGS_M2M_TOKEN` is an **Application Token** generated in your ERS profile under **Access / Application Tokens**, not your account login password.
 
----
 
 ## Quick Example
 
@@ -81,7 +79,6 @@ b3_cropped <- crop(b3, project(aoi, crs(b3)))
 plot(b3_cropped)
 ```
 
----
 
 ## Documentation and Vignettes
 
@@ -89,6 +86,7 @@ For comprehensive tutorials, see the package vignettes:
 
 - **Scene Discovery and Bulk Downloads:** `vignette("scene-discovery")`  
   Covers discrete product bundles, lifecycle management with `m2m_download_plan()`, polling queues, and verifying completed transfers.
+- **Support for Other Datasets:** `vignette("other-products")`
 - **Cloud-Native COG Streaming:** `vignette("cloud-native-landsat")`  
   A detailed guide on querying individual band assets and streaming subset rasters directly into `terra` using GDAL `/vsicurl/` byte-range requests.
 - **Reproducible Pipelines with targets:** `vignette("scaleable-pipelines")`  
