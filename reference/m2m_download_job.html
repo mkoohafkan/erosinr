@@ -47,7 +47,14 @@ request headers.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">m2m_download_job</span><span class="op">(</span><span class="va">url</span>, <span class="va">filename</span>, <span class="va">config</span>, download_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">m2m_download_job</span><span class="op">(</span></span>
+<span>  <span class="va">url</span>,</span>
+<span>  <span class="va">filename</span>,</span>
+<span>  <span class="va">config</span>,</span>
+<span>  download_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  entity_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  product_id <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -69,10 +76,19 @@ request headers.</p>
 <dt id="arg-download-id">download_id<a class="anchor" aria-label="anchor" href="#arg-download-id"></a></dt>
 <dd><p>Optional download identifier.</p></dd>
 
+
+<dt id="arg-entity-id">entity_id<a class="anchor" aria-label="anchor" href="#arg-entity-id"></a></dt>
+<dd><p>Optional USGS scene entity identifier.</p></dd>
+
+
+<dt id="arg-product-id">product_id<a class="anchor" aria-label="anchor" href="#arg-product-id"></a></dt>
+<dd><p>Optional USGS product identifier.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with elements <code>download_id</code>, <code>request</code>, and <code>path</code>.</p>
+    <p>A list with elements <code>download_id</code>, <code>entity_id</code>, <code>product_id</code>,
+<code>request</code>, and <code>path</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

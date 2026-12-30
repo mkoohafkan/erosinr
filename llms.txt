@@ -143,7 +143,7 @@ For comprehensive tutorials, see the package vignettes:
 - [`m2m_plan_complete()`](https://hydroecology.net/erosinr/reference/m2m_plan_complete.md)
   : Record completed file transfers in a download plan
 - [`m2m_plan_reconcile()`](https://hydroecology.net/erosinr/reference/m2m_plan_reconcile.md)
-  : Reconcile independently verified files already on disk
+  : Reconcile a download plan against existing files on disk
 - [`m2m_plan_update()`](https://hydroecology.net/erosinr/reference/m2m_plan_update.md)
   : Apply an M2M download-retrieve response to a download plan
 - [`m2m_request()`](https://hydroecology.net/erosinr/reference/m2m_request.md)

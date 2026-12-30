@@ -1,8 +1,8 @@
 # Record completed file transfers in a download plan
 
 Checks transfer responses in the original `plan$ready` job order.
-Verifies HTTP 200 status and that a non-empty regular file exists on
-disk.
+Verifies HTTP 200 status and that a non-empty regular file exists at
+each job's planned destination `path`.
 
 ## Usage
 

@@ -1,12 +1,13 @@
-# Reconcile independently verified files already on disk
+# Reconcile a download plan against existing files on disk
 
-Moves ready jobs to `completed` when the caller has independently
-verified the final file paths.
+Inspects the target `path` of each job in `plan$ready` and moves jobs to
+`completed` (with `reconciled = TRUE`) when a non-empty regular file is
+already present at the planned destination path.
 
 ## Usage
 
 ``` r
-m2m_plan_reconcile(plan, verified_paths)
+m2m_plan_reconcile(plan)
 ```
 
 ## Arguments
@@ -14,10 +15,6 @@ m2m_plan_reconcile(plan, verified_paths)
 - plan:
 
   An `m2m_download_plan` object.
-
-- verified_paths:
-
-  Character vector of existing, verified file paths.
 
 ## Value
 

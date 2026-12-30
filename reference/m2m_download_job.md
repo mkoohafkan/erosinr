@@ -6,7 +6,14 @@ API request headers.
 ## Usage
 
 ``` r
-m2m_download_job(url, filename, config, download_id = NULL)
+m2m_download_job(
+  url,
+  filename,
+  config,
+  download_id = NULL,
+  entity_id = NULL,
+  product_id = NULL
+)
 ```
 
 ## Arguments
@@ -28,6 +35,15 @@ m2m_download_job(url, filename, config, download_id = NULL)
 
   Optional download identifier.
 
+- entity_id:
+
+  Optional USGS scene entity identifier.
+
+- product_id:
+
+  Optional USGS product identifier.
+
 ## Value
 
-A list with elements `download_id`, `request`, and `path`.
+A list with elements `download_id`, `entity_id`, `product_id`,
+`request`, and `path`.
