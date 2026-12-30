@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE coverage SYSTEM "https://raw.githubusercontent.com/cobertura/cobertura/master/cobertura/src/site/htdocs/xml/coverage-04.dtd">
-<coverage line-rate="0.701048951048951" branch-rate="0" lines-covered="401" lines-valid="572" branches-covered="0" branches-valid="0" complexity="0" version="4.1.0" timestamp="2026-12-30 23:52:00.886115">
+<coverage line-rate="0.694827586206897" branch-rate="0" lines-covered="403" lines-valid="580" branches-covered="0" branches-valid="0" complexity="0" version="4.1.0" timestamp="2026-12-30 23:52:33.696318">
   <sources>
     <source>/home/runner/work/erosinr/erosinr</source>
   </sources>
   <packages>
-    <package name="erosinr" line-rate="0.701048951048951" branch-rate="0" complexity="0">
+    <package name="erosinr" line-rate="0.694827586206897" branch-rate="0" complexity="0">
       <classes>
         <class name="config.r" filename="R/config.r" line-rate="0.4" branch-rate="0" complexity="0">
           <methods>
@@ -323,7 +323,7 @@
             <line number="269" hits="1" branch="false"/>
           </lines>
         </class>
-        <class name="m2m-cloud.r" filename="R/m2m-cloud.r" line-rate="0.788888888888889" branch-rate="0" complexity="0">
+        <class name="m2m-cloud.r" filename="R/m2m-cloud.r" line-rate="0.759036144578313" branch-rate="0" complexity="0">
           <methods>
             <method name="m2m_cloud_request" signature="" line-rate="0.763157894736842" branch-rate="0" complexity="0">
               <lines>
@@ -392,39 +392,32 @@
                 <line number="139" hits="0" branch="false"/>
               </lines>
             </method>
-            <method name="m2m_cloud_urls" signature="" line-rate="0.870967741935484" branch-rate="0" complexity="0">
+            <method name="m2m_cloud_urls" signature="" line-rate="0.791666666666667" branch-rate="0" complexity="0">
               <lines>
-                <line number="158" hits="2" branch="false"/>
-                <line number="159" hits="2" branch="false"/>
-                <line number="161" hits="2" branch="false"/>
-                <line number="162" hits="1" branch="false"/>
-                <line number="163" hits="1" branch="false"/>
-                <line number="164" hits="1" branch="false"/>
-                <line number="165" hits="1" branch="false"/>
+                <line number="158" hits="1" branch="false"/>
+                <line number="159" hits="1" branch="false"/>
+                <line number="161" hits="1" branch="false"/>
+                <line number="162" hits="0" branch="false"/>
                 <line number="166" hits="1" branch="false"/>
-                <line number="167" hits="1" branch="false"/>
-                <line number="168" hits="1" branch="false"/>
-                <line number="171" hits="1" branch="false"/>
-                <line number="175" hits="1" branch="false"/>
-                <line number="176" hits="4" branch="false"/>
-                <line number="177" hits="4" branch="false"/>
-                <line number="178" hits="4" branch="false"/>
-                <line number="180" hits="4" branch="false"/>
-                <line number="181" hits="4" branch="false"/>
-                <line number="182" hits="4" branch="false"/>
-                <line number="183" hits="4" branch="false"/>
-                <line number="188" hits="1" branch="false"/>
-                <line number="189" hits="0" branch="false"/>
-                <line number="190" hits="0" branch="false"/>
-                <line number="191" hits="0" branch="false"/>
-                <line number="195" hits="1" branch="false"/>
-                <line number="196" hits="0" branch="false"/>
-                <line number="200" hits="1" branch="false"/>
-                <line number="201" hits="1" branch="false"/>
-                <line number="202" hits="1" branch="false"/>
-                <line number="203" hits="2" branch="false"/>
-                <line number="204" hits="2" branch="false"/>
-                <line number="205" hits="2" branch="false"/>
+                <line number="167" hits="4" branch="false"/>
+                <line number="168" hits="4" branch="false"/>
+                <line number="169" hits="4" branch="false"/>
+                <line number="171" hits="4" branch="false"/>
+                <line number="172" hits="4" branch="false"/>
+                <line number="173" hits="4" branch="false"/>
+                <line number="174" hits="4" branch="false"/>
+                <line number="179" hits="1" branch="false"/>
+                <line number="180" hits="0" branch="false"/>
+                <line number="181" hits="0" branch="false"/>
+                <line number="182" hits="0" branch="false"/>
+                <line number="186" hits="1" branch="false"/>
+                <line number="187" hits="0" branch="false"/>
+                <line number="191" hits="1" branch="false"/>
+                <line number="192" hits="1" branch="false"/>
+                <line number="193" hits="1" branch="false"/>
+                <line number="194" hits="2" branch="false"/>
+                <line number="195" hits="2" branch="false"/>
+                <line number="196" hits="2" branch="false"/>
               </lines>
             </method>
           </methods>
@@ -488,131 +481,158 @@
             <line number="136" hits="0" branch="false"/>
             <line number="138" hits="0" branch="false"/>
             <line number="139" hits="0" branch="false"/>
-            <line number="158" hits="2" branch="false"/>
-            <line number="159" hits="2" branch="false"/>
-            <line number="161" hits="2" branch="false"/>
-            <line number="162" hits="1" branch="false"/>
-            <line number="163" hits="1" branch="false"/>
-            <line number="164" hits="1" branch="false"/>
-            <line number="165" hits="1" branch="false"/>
+            <line number="158" hits="1" branch="false"/>
+            <line number="159" hits="1" branch="false"/>
+            <line number="161" hits="1" branch="false"/>
+            <line number="162" hits="0" branch="false"/>
             <line number="166" hits="1" branch="false"/>
-            <line number="167" hits="1" branch="false"/>
-            <line number="168" hits="1" branch="false"/>
-            <line number="171" hits="1" branch="false"/>
-            <line number="175" hits="1" branch="false"/>
-            <line number="176" hits="4" branch="false"/>
-            <line number="177" hits="4" branch="false"/>
-            <line number="178" hits="4" branch="false"/>
-            <line number="180" hits="4" branch="false"/>
-            <line number="181" hits="4" branch="false"/>
-            <line number="182" hits="4" branch="false"/>
-            <line number="183" hits="4" branch="false"/>
-            <line number="188" hits="1" branch="false"/>
-            <line number="189" hits="0" branch="false"/>
-            <line number="190" hits="0" branch="false"/>
-            <line number="191" hits="0" branch="false"/>
-            <line number="195" hits="1" branch="false"/>
-            <line number="196" hits="0" branch="false"/>
-            <line number="200" hits="1" branch="false"/>
-            <line number="201" hits="1" branch="false"/>
-            <line number="202" hits="1" branch="false"/>
-            <line number="203" hits="2" branch="false"/>
-            <line number="204" hits="2" branch="false"/>
-            <line number="205" hits="2" branch="false"/>
+            <line number="167" hits="4" branch="false"/>
+            <line number="168" hits="4" branch="false"/>
+            <line number="169" hits="4" branch="false"/>
+            <line number="171" hits="4" branch="false"/>
+            <line number="172" hits="4" branch="false"/>
+            <line number="173" hits="4" branch="false"/>
+            <line number="174" hits="4" branch="false"/>
+            <line number="179" hits="1" branch="false"/>
+            <line number="180" hits="0" branch="false"/>
+            <line number="181" hits="0" branch="false"/>
+            <line number="182" hits="0" branch="false"/>
+            <line number="186" hits="1" branch="false"/>
+            <line number="187" hits="0" branch="false"/>
+            <line number="191" hits="1" branch="false"/>
+            <line number="192" hits="1" branch="false"/>
+            <line number="193" hits="1" branch="false"/>
+            <line number="194" hits="2" branch="false"/>
+            <line number="195" hits="2" branch="false"/>
+            <line number="196" hits="2" branch="false"/>
           </lines>
         </class>
-        <class name="m2m-core.r" filename="R/m2m-core.r" line-rate="0.588235294117647" branch-rate="0" complexity="0">
+        <class name="m2m-core.r" filename="R/m2m-core.r" line-rate="0.612244897959184" branch-rate="0" complexity="0">
           <methods>
+            <method name="m2m_config_apply" signature="" line-rate="0.625" branch-rate="0" complexity="0">
+              <lines>
+                <line number="11" hits="18" branch="false"/>
+                <line number="12" hits="18" branch="false"/>
+                <line number="13" hits="18" branch="false"/>
+                <line number="14" hits="18" branch="false"/>
+                <line number="15" hits="18" branch="false"/>
+                <line number="16" hits="18" branch="false"/>
+                <line number="20" hits="17" branch="false"/>
+                <line number="21" hits="8" branch="false"/>
+                <line number="22" hits="0" branch="false"/>
+                <line number="23" hits="0" branch="false"/>
+                <line number="24" hits="0" branch="false"/>
+                <line number="26" hits="8" branch="false"/>
+                <line number="27" hits="0" branch="false"/>
+                <line number="28" hits="0" branch="false"/>
+                <line number="29" hits="0" branch="false"/>
+                <line number="34" hits="17" branch="false"/>
+              </lines>
+            </method>
             <method name="m2m_request" signature="" line-rate="1" branch-rate="0" complexity="0">
               <lines>
-                <line number="16" hits="9" branch="false"/>
-                <line number="17" hits="9" branch="false"/>
-                <line number="18" hits="9" branch="false"/>
-                <line number="19" hits="9" branch="false"/>
-                <line number="21" hits="9" branch="false"/>
-                <line number="22" hits="9" branch="false"/>
-                <line number="24" hits="8" branch="false"/>
-                <line number="25" hits="7" branch="false"/>
-                <line number="28" hits="8" branch="false"/>
+                <line number="52" hits="9" branch="false"/>
+                <line number="53" hits="9" branch="false"/>
+                <line number="54" hits="9" branch="false"/>
+                <line number="55" hits="9" branch="false"/>
+                <line number="57" hits="9" branch="false"/>
+                <line number="58" hits="9" branch="false"/>
+                <line number="60" hits="8" branch="false"/>
+                <line number="61" hits="7" branch="false"/>
+                <line number="64" hits="8" branch="false"/>
               </lines>
             </method>
             <method name="m2m_data" signature="" line-rate="0.916666666666667" branch-rate="0" complexity="0">
               <lines>
-                <line number="41" hits="19" branch="false"/>
-                <line number="42" hits="19" branch="false"/>
-                <line number="44" hits="19" branch="false"/>
-                <line number="45" hits="1" branch="false"/>
-                <line number="46" hits="1" branch="false"/>
-                <line number="47" hits="0" branch="false"/>
-                <line number="49" hits="1" branch="false"/>
-                <line number="50" hits="1" branch="false"/>
-                <line number="51" hits="1" branch="false"/>
-                <line number="53" hits="1" branch="false"/>
-                <line number="54" hits="1" branch="false"/>
-                <line number="58" hits="18" branch="false"/>
+                <line number="77" hits="18" branch="false"/>
+                <line number="78" hits="18" branch="false"/>
+                <line number="80" hits="18" branch="false"/>
+                <line number="81" hits="1" branch="false"/>
+                <line number="82" hits="1" branch="false"/>
+                <line number="83" hits="0" branch="false"/>
+                <line number="85" hits="1" branch="false"/>
+                <line number="86" hits="1" branch="false"/>
+                <line number="87" hits="1" branch="false"/>
+                <line number="89" hits="1" branch="false"/>
+                <line number="90" hits="1" branch="false"/>
+                <line number="94" hits="17" branch="false"/>
               </lines>
             </method>
             <method name="m2m_login" signature="" line-rate="0" branch-rate="0" complexity="0">
               <lines>
-                <line number="71" hits="0" branch="false"/>
-                <line number="72" hits="0" branch="false"/>
-                <line number="73" hits="0" branch="false"/>
-                <line number="74" hits="0" branch="false"/>
-                <line number="75" hits="0" branch="false"/>
-                <line number="76" hits="0" branch="false"/>
-                <line number="78" hits="0" branch="false"/>
+                <line number="107" hits="0" branch="false"/>
+                <line number="108" hits="0" branch="false"/>
+                <line number="109" hits="0" branch="false"/>
+                <line number="110" hits="0" branch="false"/>
+                <line number="111" hits="0" branch="false"/>
+                <line number="113" hits="0" branch="false"/>
               </lines>
             </method>
             <method name="m2m_logout" signature="" line-rate="0" branch-rate="0" complexity="0">
               <lines>
-                <line number="89" hits="0" branch="false"/>
+                <line number="124" hits="0" branch="false"/>
               </lines>
             </method>
             <method name="m2m_search_datasets" signature="" line-rate="0" branch-rate="0" complexity="0">
               <lines>
-                <line number="99" hits="0" branch="false"/>
-                <line number="100" hits="0" branch="false"/>
-                <line number="101" hits="0" branch="false"/>
-                <line number="102" hits="0" branch="false"/>
-                <line number="103" hits="0" branch="false"/>
+                <line number="134" hits="0" branch="false"/>
+                <line number="135" hits="0" branch="false"/>
+                <line number="136" hits="0" branch="false"/>
+                <line number="137" hits="0" branch="false"/>
+                <line number="138" hits="0" branch="false"/>
               </lines>
             </method>
           </methods>
           <lines>
-            <line number="16" hits="9" branch="false"/>
-            <line number="17" hits="9" branch="false"/>
-            <line number="18" hits="9" branch="false"/>
-            <line number="19" hits="9" branch="false"/>
-            <line number="21" hits="9" branch="false"/>
-            <line number="22" hits="9" branch="false"/>
-            <line number="24" hits="8" branch="false"/>
-            <line number="25" hits="7" branch="false"/>
-            <line number="28" hits="8" branch="false"/>
-            <line number="41" hits="19" branch="false"/>
-            <line number="42" hits="19" branch="false"/>
-            <line number="44" hits="19" branch="false"/>
-            <line number="45" hits="1" branch="false"/>
-            <line number="46" hits="1" branch="false"/>
-            <line number="47" hits="0" branch="false"/>
-            <line number="49" hits="1" branch="false"/>
-            <line number="50" hits="1" branch="false"/>
-            <line number="51" hits="1" branch="false"/>
-            <line number="53" hits="1" branch="false"/>
-            <line number="54" hits="1" branch="false"/>
-            <line number="58" hits="18" branch="false"/>
-            <line number="71" hits="0" branch="false"/>
-            <line number="72" hits="0" branch="false"/>
-            <line number="73" hits="0" branch="false"/>
-            <line number="74" hits="0" branch="false"/>
-            <line number="75" hits="0" branch="false"/>
-            <line number="76" hits="0" branch="false"/>
-            <line number="78" hits="0" branch="false"/>
-            <line number="89" hits="0" branch="false"/>
-            <line number="99" hits="0" branch="false"/>
-            <line number="100" hits="0" branch="false"/>
-            <line number="101" hits="0" branch="false"/>
-            <line number="102" hits="0" branch="false"/>
-            <line number="103" hits="0" branch="false"/>
+            <line number="11" hits="18" branch="false"/>
+            <line number="12" hits="18" branch="false"/>
+            <line number="13" hits="18" branch="false"/>
+            <line number="14" hits="18" branch="false"/>
+            <line number="15" hits="18" branch="false"/>
+            <line number="16" hits="18" branch="false"/>
+            <line number="20" hits="17" branch="false"/>
+            <line number="21" hits="8" branch="false"/>
+            <line number="22" hits="0" branch="false"/>
+            <line number="23" hits="0" branch="false"/>
+            <line number="24" hits="0" branch="false"/>
+            <line number="26" hits="8" branch="false"/>
+            <line number="27" hits="0" branch="false"/>
+            <line number="28" hits="0" branch="false"/>
+            <line number="29" hits="0" branch="false"/>
+            <line number="34" hits="17" branch="false"/>
+            <line number="52" hits="9" branch="false"/>
+            <line number="53" hits="9" branch="false"/>
+            <line number="54" hits="9" branch="false"/>
+            <line number="55" hits="9" branch="false"/>
+            <line number="57" hits="9" branch="false"/>
+            <line number="58" hits="9" branch="false"/>
+            <line number="60" hits="8" branch="false"/>
+            <line number="61" hits="7" branch="false"/>
+            <line number="64" hits="8" branch="false"/>
+            <line number="77" hits="18" branch="false"/>
+            <line number="78" hits="18" branch="false"/>
+            <line number="80" hits="18" branch="false"/>
+            <line number="81" hits="1" branch="false"/>
+            <line number="82" hits="1" branch="false"/>
+            <line number="83" hits="0" branch="false"/>
+            <line number="85" hits="1" branch="false"/>
+            <line number="86" hits="1" branch="false"/>
+            <line number="87" hits="1" branch="false"/>
+            <line number="89" hits="1" branch="false"/>
+            <line number="90" hits="1" branch="false"/>
+            <line number="94" hits="17" branch="false"/>
+            <line number="107" hits="0" branch="false"/>
+            <line number="108" hits="0" branch="false"/>
+            <line number="109" hits="0" branch="false"/>
+            <line number="110" hits="0" branch="false"/>
+            <line number="111" hits="0" branch="false"/>
+            <line number="113" hits="0" branch="false"/>
+            <line number="124" hits="0" branch="false"/>
+            <line number="134" hits="0" branch="false"/>
+            <line number="135" hits="0" branch="false"/>
+            <line number="136" hits="0" branch="false"/>
+            <line number="137" hits="0" branch="false"/>
+            <line number="138" hits="0" branch="false"/>
           </lines>
         </class>
         <class name="m2m-downloads.r" filename="R/m2m-downloads.r" line-rate="0.677725118483412" branch-rate="0" complexity="0">
