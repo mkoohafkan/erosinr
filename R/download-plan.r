@@ -120,14 +120,19 @@ print.m2m_download_plan <- function(x, ...) {
 #' @param filename Plain destination filename (no directory separators).
 #' @param config Configuration object from [m2m_config()].
 #' @param download_id Optional download identifier.
+#' @param entity_id Optional USGS scene entity identifier.
+#' @param product_id Optional USGS product identifier.
 #'
-#' @return A list with elements `download_id`, `request`, and `path`.
+#' @return A list with elements `download_id`, `entity_id`, `product_id`,
+#'   `request`, and `path`.
 #' @export
 m2m_download_job <- function(
   url,
   filename,
   config,
-  download_id = NULL
+  download_id = NULL,
+  entity_id = NULL,
+  product_id = NULL
 ) {
   url <- nonempty_string(url, "Download URL")
   filename <- nonempty_string(filename, "Download filename")
@@ -146,18 +151,49 @@ m2m_download_job <- function(
     stop("Download filenames must be plain filenames.", call. = FALSE)
   }
 
-  list(
+  job <- list(
     download_id = download_id,
     request = httr2::request(url) |>
       httr2::req_user_agent(config$user_agent),
     path = file.path(download_dir, filename)
   )
+
+  if (!is.null(entity_id)) {
+    job$entity_id <- entity_id
+  }
+  if (!is.null(product_id)) {
+    job$product_id <- product_id
+  }
+
+  job
+}
+
+#' Check which job target paths exist as non-empty regular files on disk
+#'
+#' @param jobs List of [m2m_download_job()] objects.
+#' @return Logical vector of the same length as `jobs`.
+#' @noRd
+verify_job_files <- function(jobs) {
+  if (length(jobs) == 0L) {
+    return(logical())
+  }
+  paths <- purrr::map_chr(jobs, "path")
+  info <- file.info(paths)
+
+  !is.na(info$size) & isFALSE_vec(info$isdir) & info$size > 0
+}
+
+#' Vectorized helper for checking FALSE without NA pitfalls
+#' @noRd
+isFALSE_vec <- function(x) {
+  !is.na(x) & !x
 }
 
 #' Record completed file transfers in a download plan
 #'
 #' Checks transfer responses in the original `plan$ready` job order.
-#' Verifies HTTP 200 status and that a non-empty regular file exists on disk.
+#' Verifies HTTP 200 status and that a non-empty regular file exists at each
+#' job's planned destination `path`.
 #'
 #' @param plan An `m2m_download_plan` object.
 #' @param responses List of transfer results matching `plan$ready` in order.
@@ -178,16 +214,13 @@ m2m_plan_complete <- function(plan, responses) {
     return(plan)
   }
 
-  paths <- purrr::map_chr(jobs, "path")
-  files <- file.info(paths)
+  file_ok <- verify_job_files(jobs)
 
   succeeded <- purrr::map_lgl(seq_along(jobs), function(i) {
     resp <- responses[[i]]
     inherits(resp, "httr2_response") &&
       httr2::resp_status(resp) == 200L &&
-      isFALSE(files$isdir[[i]]) &&
-      !is.na(files$size[[i]]) &&
-      files$size[[i]] > 0
+      file_ok[[i]]
   })
 
   completed <- purrr::map(which(succeeded), function(i) {
@@ -201,41 +234,37 @@ m2m_plan_complete <- function(plan, responses) {
   validate_download_plan(plan)
 }
 
-#' Reconcile independently verified files already on disk
+#' Reconcile a download plan against existing files on disk
 #'
-#' Moves ready jobs to `completed` when the caller has independently
-#' verified the final file paths.
+#' Inspects the target `path` of each job in `plan$ready` and moves jobs to
+#' `completed` (with `reconciled = TRUE`) when a non-empty regular file is
+#' already present at the planned destination path.
 #'
 #' @param plan An `m2m_download_plan` object.
-#' @param verified_paths Character vector of existing, verified file paths.
 #'
 #' @return An updated `m2m_download_plan` object.
 #' @export
-m2m_plan_reconcile <- function(plan, verified_paths) {
+m2m_plan_reconcile <- function(plan) {
   validate_download_plan(plan)
+  jobs <- plan$ready
 
-  verified_paths <- normalizePath(
-    verified_paths,
-    mustWork = TRUE,
-    winslash = "/"
-  )
-  ready_paths <- purrr::map_chr(plan$ready, function(job) {
-    normalizePath(job[["path"]], mustWork = FALSE, winslash = "/")
-  })
+  if (length(jobs) == 0L) {
+    return(plan)
+  }
 
-  move <- ready_paths %in% verified_paths
+  move <- verify_job_files(jobs)
   if (!any(move)) {
     return(plan)
   }
 
   completed <- purrr::map(which(move), function(i) {
-    job <- plan$ready[[i]]
+    job <- jobs[[i]]
     job[["response"]] <- NULL
     job[["reconciled"]] <- TRUE
     job
   })
 
   plan$completed <- c(plan$completed, completed)
-  plan$ready <- plan$ready[!move]
+  plan$ready <- jobs[!move]
   validate_download_plan(plan)
 }
