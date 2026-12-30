@@ -300,17 +300,58 @@ m2m_plan_update <- function(
   plan
 }
 
-#' Map an M2M downloadSystem to a filename extension
+#' Derive a filename extension from a download URL or product downloadSystem
+#'
+#' Attempts to extract a known archive/raster extension from the signed URL path
+#' first, then falls back to mapping `product$downloadSystem`.
+#'
+#' @param product Selected product option record.
+#' @param url Optional download URL string.
+#' @return Character scalar file extension including leading dot (e.g. `".zip"`).
 #' @noRd
-get_download_extension <- function(product) {
-  system <- product$downloadSystem
-  if (!is.null(system) && system %in% c("ls_zip", "dds")) {
+get_download_extension <- function(product, url = NULL) {
+  # 1. Try extracting an explicit file extension from the URL path (before ? or #)
+  if (
+    !is.null(url) &&
+      is.character(url) &&
+      length(url) == 1L &&
+      nzchar(url)
+  ) {
+    clean_path <- sub("[?#].*$", "", url)
+    url_base <- basename(clean_path)
+    ext_match <- regmatches(
+      url_base,
+      regexpr(
+        "\\.(tar\\.gz|tgz|tar\\.bz2|tar|zip|tif|tiff|nc|hdf|h5|jp2)$",
+        url_base,
+        ignore.case = TRUE
+      )
+    )
+    if (length(ext_match) == 1L && nzchar(ext_match)) {
+      return(tolower(ext_match))
+    }
+  }
+
+  # 2. Fall back to product$downloadSystem mapping across USGS collections
+  system <- tolower(trimws(product$downloadSystem %||% ""))
+
+  if (system %in% c("ls_zip", "dds", "dds_ms", "zip")) {
     return(".zip")
+  }
+  if (system %in% c("tgz", "tar.gz", "ls_tar", "dds_tar")) {
+    return(".tar.gz")
+  }
+  if (system %in% c("tar", "folder")) {
+    return(".tar")
+  }
+  if (system %in% c("tif", "tiff", "geotiff", "cog")) {
+    return(".tif")
   }
 
   stop(
-    "No filename extension defined for download system: ",
-    system,
+    "No filename extension defined for download system: '",
+    product$downloadSystem %||% "NULL",
+    "'.",
     call. = FALSE
   )
 }
@@ -374,7 +415,14 @@ build_download_filenames <- function(downloads, products) {
     }
 
     display_id <- nonempty_string(product[["displayId"]], "displayId")
-    paste0(display_id, get_download_extension(product))
+    ext <- get_download_extension(product, url = download[["url"]])
+
+    # Avoid doubling the extension if displayId already ends with it
+    if (endsWith(tolower(display_id), tolower(ext))) {
+      display_id
+    } else {
+      paste0(display_id, ext)
+    }
   })
 
   if (anyDuplicated(tolower(filenames))) {
@@ -404,7 +452,9 @@ plan_ready_downloads <- function(downloads, products, config) {
       url = download[["url"]],
       filename = filename,
       config = config,
-      download_id = download[["downloadId"]]
+      download_id = download[["downloadId"]],
+      entity_id = download[["entityId"]],
+      product_id = download[["productId"]]
     )
   })
 }
