@@ -15,9 +15,7 @@ m2m_cloud_urls(resp, bands = NULL)
 - resp:
 
   An `httr2_response` from performing a request built by
-  [`m2m_cloud_request()`](https://hydroecology.net/erosinr/reference/m2m_cloud_request.md)
-  or
-  [`m2m_retrieve_downloads()`](https://hydroecology.net/erosinr/reference/m2m_retrieve_downloads.md).
+  [`m2m_cloud_request()`](https://hydroecology.net/erosinr/reference/m2m_cloud_request.md).
 
 - bands:
 
