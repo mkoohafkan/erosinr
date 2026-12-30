@@ -16,5 +16,6 @@ An updated \code{m2m_download_plan} object.
 }
 \description{
 Checks transfer responses in the original \code{plan$ready} job order.
-Verifies HTTP 200 status and that a non-empty regular file exists on disk.
+Verifies HTTP 200 status and that a non-empty regular file exists at each
+job's planned destination \code{path}.
 }

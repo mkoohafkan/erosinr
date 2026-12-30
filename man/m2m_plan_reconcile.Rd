@@ -2,19 +2,18 @@
 % Please edit documentation in R/download-plan.r
 \name{m2m_plan_reconcile}
 \alias{m2m_plan_reconcile}
-\title{Reconcile independently verified files already on disk}
+\title{Reconcile a download plan against existing files on disk}
 \usage{
-m2m_plan_reconcile(plan, verified_paths)
+m2m_plan_reconcile(plan)
 }
 \arguments{
 \item{plan}{An \code{m2m_download_plan} object.}
-
-\item{verified_paths}{Character vector of existing, verified file paths.}
 }
 \value{
 An updated \code{m2m_download_plan} object.
 }
 \description{
-Moves ready jobs to \code{completed} when the caller has independently
-verified the final file paths.
+Inspects the target \code{path} of each job in \code{plan$ready} and moves jobs to
+\code{completed} (with \code{reconciled = TRUE}) when a non-empty regular file is
+already present at the planned destination path.
 }

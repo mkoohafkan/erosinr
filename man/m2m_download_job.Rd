@@ -4,7 +4,14 @@
 \alias{m2m_download_job}
 \title{Build an unauthenticated file download job}
 \usage{
-m2m_download_job(url, filename, config, download_id = NULL)
+m2m_download_job(
+  url,
+  filename,
+  config,
+  download_id = NULL,
+  entity_id = NULL,
+  product_id = NULL
+)
 }
 \arguments{
 \item{url}{Direct download URL.}
@@ -14,9 +21,14 @@ m2m_download_job(url, filename, config, download_id = NULL)
 \item{config}{Configuration object from \code{\link[=m2m_config]{m2m_config()}}.}
 
 \item{download_id}{Optional download identifier.}
+
+\item{entity_id}{Optional USGS scene entity identifier.}
+
+\item{product_id}{Optional USGS product identifier.}
 }
 \value{
-A list with elements \code{download_id}, \code{request}, and \code{path}.
+A list with elements \code{download_id}, \code{entity_id}, \code{product_id},
+\code{request}, and \code{path}.
 }
 \description{
 Creates a plain file download request without reusing any authenticated API
