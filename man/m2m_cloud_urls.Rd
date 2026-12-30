@@ -8,7 +8,7 @@ m2m_cloud_urls(resp, bands = NULL)
 }
 \arguments{
 \item{resp}{An \code{httr2_response} from performing a request built by
-\code{\link[=m2m_cloud_request]{m2m_cloud_request()}} or \code{\link[=m2m_retrieve_downloads]{m2m_retrieve_downloads()}}.}
+\code{\link[=m2m_cloud_request]{m2m_cloud_request()}}.}
 
 \item{bands}{Optional character vector of band suffixes/patterns to keep
 (e.g., \code{c("SR_B3", "SR_B5")}). If \code{NULL}, returns all available band files.}

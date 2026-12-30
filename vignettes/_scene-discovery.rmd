@@ -164,16 +164,8 @@ Because these job requests are unauthenticated file requests (separate from M2M 
 To avoid redundant downloads, reconcile the plan against any matching files already verified on disk:
 
 ```{r}
-existing_files <- list.files(
-  cfg$download_dir,
-  pattern = "\\.(tar|zip)$",
-  full.names = TRUE
-)
-
-if (length(existing_files) > 0L) {
-  plan <- m2m_plan_reconcile(plan, existing_files)
-  print(plan)
-}
+plan <- m2m_plan_reconcile(plan, existing_files)
+print(plan)
 ```
 
 Verified files are automatically moved from `ready` to `completed`.

@@ -122,7 +122,7 @@ test_that("live M2M cloud-native COG request and URL parsing succeed", {
     start_date = "2024-06-01",
     end_date = "2024-08-31",
     max_cloud = 15,
-    page_size = 1L, # <-- Keep to 1 scene for fast smoke testing
+    page_size = 1L,
     config = cfg
   ) |>
     httr2::req_perform_iterative(
@@ -142,7 +142,7 @@ test_that("live M2M cloud-native COG request and URL parsing succeed", {
   ) |>
     httr2::req_perform()
 
-  # 4. Request ONLY Band 3 and Band 5 (avoids signing 12+ files on the USGS server)
+  # 4. Request files
   cloud_req <- m2m_cloud_request(
     session = session,
     options_resp = opts_resp,
