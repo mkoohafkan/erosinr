@@ -1,15 +1,15 @@
-# erosinr coverage - 69.94%
+# erosinr coverage - 69.48%
 
 | File | Lines | Covered | Coverage |
 | --- | ---: | ---: | ---: |
 | [R/config.r](#rconfigr) | 25 | 10 | 40.00% |
-| [R/download-plan.r](#rdownload-planr) | 98 | 78 | 79.59% |
-| [R/m2m-cloud.r](#rm2m-cloudr) | 77 | 63 | 81.82% |
-| [R/m2m-core.r](#rm2m-corer) | 34 | 20 | 58.82% |
-| [R/m2m-downloads.r](#rm2m-downloadsr) | 186 | 123 | 66.13% |
+| [R/download-plan.r](#rdownload-planr) | 103 | 81 | 78.64% |
+| [R/m2m-cloud.r](#rm2m-cloudr) | 83 | 63 | 75.90% |
+| [R/m2m-core.r](#rm2m-corer) | 49 | 30 | 61.22% |
+| [R/m2m-downloads.r](#rm2m-downloadsr) | 211 | 143 | 67.77% |
 | [R/m2m-scenes.r](#rm2m-scenesr) | 76 | 49 | 64.47% |
 | [R/utils.r](#rutilsr) | 33 | 27 | 81.82% |
-| Total | 529 | 370 | 69.94% |
+| Total | 580 | 403 | 69.48% |
 
 ## R/config.r
 
@@ -40,17 +40,17 @@
 | 23 |  | `max_api_wait_seconds = 60,` |
 | 24 |  | `timeout_seconds = 60` |
 | 25 |  | `) {` |
-| 26 | 15x | `structure(` |
-| 27 | 15x | `list(` |
-| 28 | 15x | `api_base = nonempty_string(api_base, "api_base"),` |
-| 29 | 15x | `user_agent = nonempty_string(user_agent, "user_agent"),` |
-| 30 | 15x | `download_dir = nonempty_string(download_dir, "download_dir"),` |
-| 31 | 15x | `catalog_id = nonempty_string(catalog_id, "catalog_id"),` |
-| 32 | 15x | `max_api_tries = as.integer(max_api_tries),` |
-| 33 | 15x | `max_api_wait_seconds = as.numeric(max_api_wait_seconds),` |
-| 34 | 15x | `timeout_seconds = as.numeric(timeout_seconds)` |
+| 26 | 16x | `structure(` |
+| 27 | 16x | `list(` |
+| 28 | 16x | `api_base = nonempty_string(api_base, "api_base"),` |
+| 29 | 16x | `user_agent = nonempty_string(user_agent, "user_agent"),` |
+| 30 | 16x | `download_dir = nonempty_string(download_dir, "download_dir"),` |
+| 31 | 16x | `catalog_id = nonempty_string(catalog_id, "catalog_id"),` |
+| 32 | 16x | `max_api_tries = as.integer(max_api_tries),` |
+| 33 | 16x | `max_api_wait_seconds = as.numeric(max_api_wait_seconds),` |
+| 34 | 16x | `timeout_seconds = as.numeric(timeout_seconds)` |
 | 35 |  | `),` |
-| 36 | 15x | `class = "m2m_config"` |
+| 36 | 16x | `class = "m2m_config"` |
 | 37 |  | `)` |
 | 38 |  | `}` |
 | 39 |  |  |
@@ -116,16 +116,16 @@
 | 16 |  | `completed = list(),` |
 | 17 |  | `label = NULL` |
 | 18 |  | `) {` |
-| 19 | 5x | `plan <- list(` |
-| 20 | 5x | `ready = ready,` |
-| 21 | 5x | `pending = pending,` |
-| 22 | 5x | `completed = completed` |
+| 19 | 6x | `plan <- list(` |
+| 20 | 6x | `ready = ready,` |
+| 21 | 6x | `pending = pending,` |
+| 22 | 6x | `completed = completed` |
 | 23 |  | `)` |
-| 24 | 5x | `if (!is.null(label)) {` |
-| 25 | 2x | `plan$label <- nonempty_string(label, "label")` |
+| 24 | 6x | `if (!is.null(label)) {` |
+| 25 | 3x | `plan$label <- nonempty_string(label, "label")` |
 | 26 |  | `}` |
-| 27 | 5x | `plan <- structure(plan, class = "m2m_download_plan")` |
-| 28 | 5x | `validate_download_plan(plan)` |
+| 27 | 6x | `plan <- structure(plan, class = "m2m_download_plan")` |
+| 28 | 6x | `validate_download_plan(plan)` |
 | 29 |  | `}` |
 | 30 |  |  |
 | 31 |  | *`#' Validate an M2M download plan object`* |
@@ -138,15 +138,15 @@
 | 38 |  | *``#' @return The validated `plan` object, invisibly.``* |
 | 39 |  | *`#' @noRd`* |
 | 40 |  | `validate_download_plan <- function(plan) {` |
-| 41 | 10x | `if (!inherits(plan, "m2m_download_plan") \|\| !is.list(plan)) {` |
+| 41 | 11x | `if (!inherits(plan, "m2m_download_plan") \|\| !is.list(plan)) {` |
 | **42** | **!** | **`stop(`** |
 | **43** | **!** | **`"plan must be an 'm2m_download_plan' list object.",`** |
 | **44** | **!** | **`call. = FALSE`** |
 | 45 |  | `)` |
 | 46 |  | `}` |
 | 47 |  |  |
-| 48 | 10x | `required_queues <- c("ready", "pending", "completed")` |
-| 49 | 10x | `if (!all(required_queues %in% names(plan))) {` |
+| 48 | 11x | `required_queues <- c("ready", "pending", "completed")` |
+| 49 | 11x | `if (!all(required_queues %in% names(plan))) {` |
 | **50** | **!** | **`missing_queues <- setdiff(required_queues, names(plan))`** |
 | **51** | **!** | **`stop(`** |
 | **52** | **!** | **`"Download plan is missing required fields: ",`** |
@@ -155,8 +155,8 @@
 | 55 |  | `)` |
 | 56 |  | `}` |
 | 57 |  |  |
-| 58 | 10x | `for (field in required_queues) {` |
-| 59 | 30x | `if (!is.list(plan[[field]])) {` |
+| 58 | 11x | `for (field in required_queues) {` |
+| 59 | 33x | `if (!is.list(plan[[field]])) {` |
 | **60** | **!** | **`stop(`** |
 | **61** | **!** | **`"Download plan queue '",`** |
 | **62** | **!** | **`field,`** |
@@ -166,7 +166,7 @@
 | 66 |  | `}` |
 | 67 |  | `}` |
 | 68 |  |  |
-| 69 | 10x | `invisible(plan)` |
+| 69 | 11x | `invisible(plan)` |
 | 70 |  | `}` |
 | 71 |  |  |
 | 72 |  | *`#' Format an M2M download plan`* |
@@ -220,125 +220,154 @@
 | 120 |  | *`#' @param filename Plain destination filename (no directory separators).`* |
 | 121 |  | *`#' @param config Configuration object from [m2m_config()].`* |
 | 122 |  | *`#' @param download_id Optional download identifier.`* |
-| 123 |  | *`#'`* |
-| 124 |  | *``#' @return A list with elements `download_id`, `request`, and `path`.``* |
-| 125 |  | *`#' @export`* |
-| 126 |  | `m2m_download_job <- function(` |
-| 127 |  | `url,` |
-| 128 |  | `filename,` |
-| 129 |  | `config,` |
-| 130 |  | `download_id = NULL` |
-| 131 |  | `) {` |
-| 132 | 5x | `url <- nonempty_string(url, "Download URL")` |
-| 133 | 5x | `filename <- nonempty_string(filename, "Download filename")` |
-| 134 | 5x | `download_dir <- nonempty_string(` |
-| 135 | 5x | `config[["download_dir"]],` |
-| 136 | 5x | `"config$download_dir"` |
-| 137 |  | `)` |
-| 138 |  |  |
-| 139 |  | `if (` |
-| 140 | 5x | `filename %in%` |
-| 141 | 5x | `c(".", "..") \|\|` |
-| 142 | 5x | `grepl("/", filename, fixed = TRUE) \|\|` |
-| 143 | 5x | `grepl("\\", filename, fixed = TRUE) \|\|` |
-| 144 | 5x | `grepl(":", filename, fixed = TRUE)` |
-| 145 |  | `) {` |
-| **146** | **!** | **`stop("Download filenames must be plain filenames.", call. = FALSE)`** |
-| 147 |  | `}` |
-| 148 |  |  |
-| 149 | 5x | `list(` |
-| 150 | 5x | `download_id = download_id,` |
-| 151 | 5x | `request = httr2::request(url) \|>` |
-| 152 | 5x | `httr2::req_user_agent(config$user_agent),` |
-| 153 | 5x | `path = file.path(download_dir, filename)` |
-| 154 |  | `)` |
-| 155 |  | `}` |
-| 156 |  |  |
-| 157 |  | *`#' Record completed file transfers in a download plan`* |
-| 158 |  | *`#'`* |
-| 159 |  | *``#' Checks transfer responses in the original `plan$ready` job order.``* |
-| 160 |  | *`#' Verifies HTTP 200 status and that a non-empty regular file exists on disk.`* |
-| 161 |  | *`#'`* |
-| 162 |  | *``#' @param plan An `m2m_download_plan` object.``* |
-| 163 |  | *``#' @param responses List of transfer results matching `plan$ready` in order.``* |
-| 164 |  | *`#'`* |
-| 165 |  | *``#' @return An updated `m2m_download_plan` object.``* |
-| 166 |  | *`#' @export`* |
-| 167 |  | `m2m_plan_complete <- function(plan, responses) {` |
-| 168 | 1x | `validate_download_plan(plan)` |
-| 169 | 1x | `jobs <- plan$ready` |
+| 123 |  | *`#' @param entity_id Optional USGS scene entity identifier.`* |
+| 124 |  | *`#' @param product_id Optional USGS product identifier.`* |
+| 125 |  | *`#'`* |
+| 126 |  | *``#' @return A list with elements `download_id`, `entity_id`, `product_id`,``* |
+| 127 |  | *``#'   `request`, and `path`.``* |
+| 128 |  | *`#' @export`* |
+| 129 |  | `m2m_download_job <- function(` |
+| 130 |  | `url,` |
+| 131 |  | `filename,` |
+| 132 |  | `config,` |
+| 133 |  | `download_id = NULL,` |
+| 134 |  | `entity_id = NULL,` |
+| 135 |  | `product_id = NULL` |
+| 136 |  | `) {` |
+| 137 | 9x | `url <- nonempty_string(url, "Download URL")` |
+| 138 | 9x | `filename <- nonempty_string(filename, "Download filename")` |
+| 139 | 9x | `download_dir <- nonempty_string(` |
+| 140 | 9x | `config[["download_dir"]],` |
+| 141 | 9x | `"config$download_dir"` |
+| 142 |  | `)` |
+| 143 |  |  |
+| 144 |  | `if (` |
+| 145 | 9x | `filename %in%` |
+| 146 | 9x | `c(".", "..") \|\|` |
+| 147 | 9x | `grepl("/", filename, fixed = TRUE) \|\|` |
+| 148 | 9x | `grepl("\\", filename, fixed = TRUE) \|\|` |
+| 149 | 9x | `grepl(":", filename, fixed = TRUE)` |
+| 150 |  | `) {` |
+| **151** | **!** | **`stop("Download filenames must be plain filenames.", call. = FALSE)`** |
+| 152 |  | `}` |
+| 153 |  |  |
+| 154 | 9x | `job <- list(` |
+| 155 | 9x | `download_id = download_id,` |
+| 156 | 9x | `request = httr2::request(url) \|>` |
+| 157 | 9x | `m2m_config_apply(config),` |
+| 158 | 9x | `path = file.path(download_dir, filename)` |
+| 159 |  | `)` |
+| 160 |  |  |
+| 161 | 9x | `if (!is.null(entity_id)) {` |
+| 162 | 4x | `job$entity_id <- entity_id` |
+| 163 |  | `}` |
+| 164 | 9x | `if (!is.null(product_id)) {` |
+| 165 | 4x | `job$product_id <- product_id` |
+| 166 |  | `}` |
+| 167 |  |  |
+| 168 | 9x | `job` |
+| 169 |  | `}` |
 | 170 |  |  |
-| 171 | 1x | `if (length(responses) != length(jobs)) {` |
-| **172** | **!** | **`stop(`** |
-| **173** | **!** | **`"Supply one result per ready job, in the original job order.",`** |
-| **174** | **!** | **`call. = FALSE`** |
-| 175 |  | `)` |
-| 176 |  | `}` |
-| 177 | 1x | `if (length(jobs) == 0L) {` |
-| **178** | **!** | **`return(plan)`** |
+| 171 |  | *`#' Check which job target paths exist as non-empty regular files on disk`* |
+| 172 |  | *`#'`* |
+| 173 |  | *`#' @param jobs List of [m2m_download_job()] objects.`* |
+| 174 |  | *``#' @return Logical vector of the same length as `jobs`.``* |
+| 175 |  | *`#' @noRd`* |
+| 176 |  | `verify_job_files <- function(jobs) {` |
+| 177 | 2x | `if (length(jobs) == 0L) {` |
+| **178** | **!** | **`return(logical())`** |
 | 179 |  | `}` |
-| 180 |  |  |
-| 181 | 1x | `paths <- purrr::map_chr(jobs, "path")` |
-| 182 | 1x | `files <- file.info(paths)` |
-| 183 |  |  |
-| 184 | 1x | `succeeded <- purrr::map_lgl(seq_along(jobs), function(i) {` |
-| 185 | 2x | `resp <- responses[[i]]` |
-| 186 | 2x | `inherits(resp, "httr2_response") &&` |
-| 187 | 2x | `httr2::resp_status(resp) == 200L &&` |
-| 188 | 2x | `isFALSE(files$isdir[[i]]) &&` |
-| 189 | 2x | `!is.na(files$size[[i]]) &&` |
-| 190 | 2x | `files$size[[i]] > 0` |
-| 191 |  | `})` |
-| 192 |  |  |
-| 193 | 1x | `completed <- purrr::map(which(succeeded), function(i) {` |
-| 194 | 1x | `job <- jobs[[i]]` |
-| 195 | 1x | `job[["response"]] <- responses[[i]]` |
-| 196 | 1x | `job` |
-| 197 |  | `})` |
-| 198 |  |  |
-| 199 | 1x | `plan$completed <- c(plan$completed, completed)` |
-| 200 | 1x | `plan$ready <- jobs[!succeeded]` |
-| 201 | 1x | `validate_download_plan(plan)` |
-| 202 |  | `}` |
-| 203 |  |  |
-| 204 |  | *`#' Reconcile independently verified files already on disk`* |
-| 205 |  | *`#'`* |
-| 206 |  | *``#' Moves ready jobs to `completed` when the caller has independently``* |
-| 207 |  | *`#' verified the final file paths.`* |
-| 208 |  | *`#'`* |
-| 209 |  | *``#' @param plan An `m2m_download_plan` object.``* |
-| 210 |  | *`#' @param verified_paths Character vector of existing, verified file paths.`* |
-| 211 |  | *`#'`* |
-| 212 |  | *``#' @return An updated `m2m_download_plan` object.``* |
-| 213 |  | *`#' @export`* |
-| 214 |  | `m2m_plan_reconcile <- function(plan, verified_paths) {` |
-| 215 | 1x | `validate_download_plan(plan)` |
+| 180 | 2x | `paths <- purrr::map_chr(jobs, "path")` |
+| 181 | 2x | `info <- file.info(paths)` |
+| 182 |  |  |
+| 183 | 2x | `!is.na(info$size) & isFALSE_vec(info$isdir) & info$size > 0` |
+| 184 |  | `}` |
+| 185 |  |  |
+| 186 |  | *`#' Vectorized helper for checking FALSE without NA pitfalls`* |
+| 187 |  | *`#' @noRd`* |
+| 188 |  | `isFALSE_vec <- function(x) {` |
+| 189 | 2x | `!is.na(x) & !x` |
+| 190 |  | `}` |
+| 191 |  |  |
+| 192 |  | *`#' Record completed file transfers in a download plan`* |
+| 193 |  | *`#'`* |
+| 194 |  | *``#' Checks transfer responses in the original `plan$ready` job order.``* |
+| 195 |  | *`#' Verifies HTTP 200 status and that a non-empty regular file exists at each`* |
+| 196 |  | *``#' job's planned destination `path`.``* |
+| 197 |  | *`#'`* |
+| 198 |  | *``#' @param plan An `m2m_download_plan` object.``* |
+| 199 |  | *``#' @param responses List of transfer results matching `plan$ready` in order.``* |
+| 200 |  | *`#'`* |
+| 201 |  | *``#' @return An updated `m2m_download_plan` object.``* |
+| 202 |  | *`#' @export`* |
+| 203 |  | `m2m_plan_complete <- function(plan, responses) {` |
+| 204 | 1x | `validate_download_plan(plan)` |
+| 205 | 1x | `jobs <- plan$ready` |
+| 206 |  |  |
+| 207 | 1x | `if (length(responses) != length(jobs)) {` |
+| **208** | **!** | **`stop(`** |
+| **209** | **!** | **`"Supply one result per ready job, in the original job order.",`** |
+| **210** | **!** | **`call. = FALSE`** |
+| 211 |  | `)` |
+| 212 |  | `}` |
+| 213 | 1x | `if (length(jobs) == 0L) {` |
+| **214** | **!** | **`return(plan)`** |
+| 215 |  | `}` |
 | 216 |  |  |
-| 217 | 1x | `verified_paths <- normalizePath(` |
-| 218 | 1x | `verified_paths,` |
-| 219 | 1x | `mustWork = TRUE,` |
-| 220 | 1x | `winslash = "/"` |
-| 221 |  | `)` |
-| 222 | 1x | `ready_paths <- purrr::map_chr(plan$ready, function(job) {` |
-| 223 | 1x | `normalizePath(job[["path"]], mustWork = FALSE, winslash = "/")` |
+| 217 | 1x | `file_ok <- verify_job_files(jobs)` |
+| 218 |  |  |
+| 219 | 1x | `succeeded <- purrr::map_lgl(seq_along(jobs), function(i) {` |
+| 220 | 2x | `resp <- responses[[i]]` |
+| 221 | 2x | `inherits(resp, "httr2_response") &&` |
+| 222 | 2x | `httr2::resp_status(resp) == 200L &&` |
+| 223 | 2x | `file_ok[[i]]` |
 | 224 |  | `})` |
 | 225 |  |  |
-| 226 | 1x | `move <- ready_paths %in% verified_paths` |
-| 227 | 1x | `if (!any(move)) {` |
-| **228** | **!** | **`return(plan)`** |
-| 229 |  | `}` |
-| 230 |  |  |
-| 231 | 1x | `completed <- purrr::map(which(move), function(i) {` |
-| 232 | 1x | `job <- plan$ready[[i]]` |
-| 233 | 1x | `job[["response"]] <- NULL` |
-| 234 | 1x | `job[["reconciled"]] <- TRUE` |
-| 235 | 1x | `job` |
-| 236 |  | `})` |
-| 237 |  |  |
-| 238 | 1x | `plan$completed <- c(plan$completed, completed)` |
-| 239 | 1x | `plan$ready <- plan$ready[!move]` |
-| 240 | 1x | `validate_download_plan(plan)` |
-| 241 |  | `}` |
+| 226 | 1x | `completed <- purrr::map(which(succeeded), function(i) {` |
+| 227 | 1x | `job <- jobs[[i]]` |
+| 228 | 1x | `job[["response"]] <- responses[[i]]` |
+| 229 | 1x | `job` |
+| 230 |  | `})` |
+| 231 |  |  |
+| 232 | 1x | `plan$completed <- c(plan$completed, completed)` |
+| 233 | 1x | `plan$ready <- jobs[!succeeded]` |
+| 234 | 1x | `validate_download_plan(plan)` |
+| 235 |  | `}` |
+| 236 |  |  |
+| 237 |  | *`#' Reconcile a download plan against existing files on disk`* |
+| 238 |  | *`#'`* |
+| 239 |  | *``#' Inspects the target `path` of each job in `plan$ready` and moves jobs to``* |
+| 240 |  | *``#' `completed` (with `reconciled = TRUE`) when a non-empty regular file is``* |
+| 241 |  | *`#' already present at the planned destination path.`* |
+| 242 |  | *`#'`* |
+| 243 |  | *``#' @param plan An `m2m_download_plan` object.``* |
+| 244 |  | *`#'`* |
+| 245 |  | *``#' @return An updated `m2m_download_plan` object.``* |
+| 246 |  | *`#' @export`* |
+| 247 |  | `m2m_plan_reconcile <- function(plan) {` |
+| 248 | 1x | `validate_download_plan(plan)` |
+| 249 | 1x | `jobs <- plan$ready` |
+| 250 |  |  |
+| 251 | 1x | `if (length(jobs) == 0L) {` |
+| **252** | **!** | **`return(plan)`** |
+| 253 |  | `}` |
+| 254 |  |  |
+| 255 | 1x | `move <- verify_job_files(jobs)` |
+| 256 | 1x | `if (!any(move)) {` |
+| **257** | **!** | **`return(plan)`** |
+| 258 |  | `}` |
+| 259 |  |  |
+| 260 | 1x | `completed <- purrr::map(which(move), function(i) {` |
+| 261 | 1x | `job <- jobs[[i]]` |
+| 262 | 1x | `job[["response"]] <- NULL` |
+| 263 | 1x | `job[["reconciled"]] <- TRUE` |
+| 264 | 1x | `job` |
+| 265 |  | `})` |
+| 266 |  |  |
+| 267 | 1x | `plan$completed <- c(plan$completed, completed)` |
+| 268 | 1x | `plan$ready <- jobs[!move]` |
+| 269 | 1x | `validate_download_plan(plan)` |
+| 270 |  | `}` |
 
 ## R/m2m-cloud.r
 
@@ -435,195 +464,258 @@
 | 89 |  | `)` |
 | 90 |  | `}` |
 | 91 |  |  |
-| 92 |  | *`#' Extract streaming COG URLs from an M2M download response`* |
+| 92 |  | *`#' Derive a parent scene identifier from a secondary download record`* |
 | 93 |  | *`#'`* |
-| 94 |  | *`#' Extracts individual band file URLs from an M2M download-request or`* |
-| 95 |  | *``#' download-retrieve response and formats them with the `/vsicurl/` prefix,``* |
-| 96 |  | *`#' grouped by parent scene ID.`* |
-| 97 |  | *`#'`* |
-| 98 |  | *``#' @param resp An `httr2_response` from performing a request built by``* |
-| 99 |  | *`#'   [m2m_cloud_request()] or [m2m_retrieve_downloads()].`* |
-| 100 |  | *`#' @param bands Optional character vector of band suffixes/patterns to keep`* |
-| 101 |  | *``#'   (e.g., `c("SR_B3", "SR_B5")`). If `NULL`, returns all available band files.``* |
-| 102 |  | *`#'`* |
-| 103 |  | *`#' @return A named list of character vectors grouped by scene identifier, where`* |
-| 104 |  | *``#'   each element contains `/vsicurl/` prefix-adjusted URLs for that scene.``* |
-| 105 |  | *`#' @export`* |
-| 106 |  | `m2m_cloud_urls <- function(resp, bands = NULL) {` |
-| 107 | 2x | `data <- m2m_data(resp)` |
-| 108 | 2x | `downloads <- data[["availableDownloads"]]` |
-| 109 |  |  |
-| 110 | 2x | `if (is.null(downloads) \|\| length(downloads) == 0L) {` |
-| 111 | 1x | `prep_count <- length(data[["preparingDownloads"]])` |
-| 112 | 1x | `if (prep_count > 0L) {` |
-| 113 | 1x | `warning(` |
-| 114 | 1x | `prep_count,` |
-| 115 | 1x | `" download(s) are still in preparingDownloads. ",` |
-| 116 | 1x | `"Use m2m_retrieve_downloads() to poll until they are available.",` |
-| 117 | 1x | `call. = FALSE` |
-| 118 |  | `)` |
-| 119 |  | `}` |
-| 120 | 1x | `return(list())` |
-| 121 |  | `}` |
-| 122 |  |  |
-| 123 |  | *`# Extract raw URLs and clean filenames`* |
-| 124 | 1x | `records <- purrr::map(downloads, function(dl) {` |
-| 125 | 4x | `url <- nonempty_string(dl[["url"]], "download URL")` |
-| 126 | 4x | `filename <- basename(sub("[?#].*$", "", url))` |
-| 127 |  |  |
-| 128 |  | *`# Extract the core Landsat 8/9 Level-2 Product ID:`* |
-| 129 |  | *`# e.g., LC08_L2SP_045028_20240624_20240708_02_T1`* |
-| 130 | 4x | `scene_id <- sub(` |
-| 131 | 4x | `"^.*(LC0[89]_L2[A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_02_T[12]).*$",` |
-| 132 | 4x | `"\\1",` |
-| 133 | 4x | `filename` |
-| 134 |  | `)` |
-| 135 | 4x | `if (identical(scene_id, filename) && !is.null(dl[["entityId"]])) {` |
-| **136** | **!** | **`scene_id <- sub(`** |
-| **137** | **!** | **`"^.*(LC0[89]_L2[A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_02_T[12]).*$",`** |
-| **138** | **!** | **`"\\1",`** |
-| **139** | **!** | **`dl[["entityId"]]`** |
+| 94 |  | *`#' Supports Landsat Collection 2 product IDs across all missions (Landsat 1-9)`* |
+| 95 |  | *`#' as well as general USGS datasets by stripping secondary band/file suffixes.`* |
+| 96 |  | *`#'`* |
+| 97 |  | *`#' @param filename Clean basename extracted from the download URL.`* |
+| 98 |  | *``#' @param entity_id Optional `entityId` from the download record.``* |
+| 99 |  | *`#' @return Character scalar parent scene identifier.`* |
+| 100 |  | *`#' @noRd`* |
+| 101 |  | `derive_parent_scene_id <- function(filename, entity_id = NULL) {` |
+| 102 |  | *`# 1. Standard Landsat Collection 1 / 2 Product ID pattern (Landsat 1-9: LC, LE, LT, LM)`* |
+| 103 | 4x | `landsat_regex <- "^.*(L[CETM]0[1-9]_L[12][A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_0[12]_T[12]\|L[CETM]0[1-9]_L[12][A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_0[12]_RT).*$"` |
+| 104 |  |  |
+| 105 | 4x | `if (grepl(landsat_regex, filename)) {` |
+| 106 | 2x | `return(sub(landsat_regex, "\\1", filename))` |
+| 107 |  | `}` |
+| 108 |  | `if (` |
+| 109 | 2x | `!is.null(entity_id) &&` |
+| 110 | 2x | `nzchar(entity_id) &&` |
+| 111 | 2x | `grepl(landsat_regex, entity_id)` |
+| 112 |  | `) {` |
+| **113** | **!** | **`return(sub(landsat_regex, "\\1", entity_id))`** |
+| 114 |  | `}` |
+| 115 |  |  |
+| 116 |  | *`# 2. Generic secondary asset stripping on entityId (if present)`* |
+| 117 | 2x | `if (!is.null(entity_id) && nzchar(entity_id)) {` |
+| 118 | 2x | `cleaned_entity <- entity_id` |
+| 119 |  | *`# Strip known M2M secondary prefixes (e.g., L2SR_, L2ST_, L1TP_)`* |
+| 120 | 2x | `cleaned_entity <- sub("^(L[12][A-Z]{2}_)", "", cleaned_entity)` |
+| 121 |  | *`# Strip trailing band/asset suffixes and format tokens (e.g., _SR_B3_TIF, _B10_TIF, _MTL_TXT)`* |
+| 122 | 2x | `cleaned_entity <- sub(` |
+| 123 | 2x | `"_(SR_B[0-9A-Z]+\|ST_B[0-9A-Z]+\|QA_[A-Z0-9]+\|B[0-9A-Z]+\|MTL\|ANG\|MD5\|THUMB)_[A-Z0-9]+$",` |
+| 124 |  | `"",` |
+| 125 | 2x | `cleaned_entity,` |
+| 126 | 2x | `ignore.case = TRUE` |
+| 127 |  | `)` |
+| 128 | 2x | `if (nzchar(cleaned_entity)) {` |
+| 129 | 2x | `return(cleaned_entity)` |
+| 130 |  | `}` |
+| 131 |  | `}` |
+| 132 |  |  |
+| 133 |  | *`# 3. Fallback: strip extension and common band suffixes from filename`* |
+| **134** | **!** | **`base_no_ext <- sub("\\.[A-Za-z0-9]+(\\.gz)?$", "", filename)`** |
+| **135** | **!** | **`sub(`** |
+| **136** | **!** | **`"_(SR_B[0-9A-Z]+\|ST_B[0-9A-Z]+\|QA_[A-Z0-9]+\|B[0-9A-Z]+\|MTL\|ANG)$",`** |
+| 137 |  | `"",` |
+| **138** | **!** | **`base_no_ext,`** |
+| **139** | **!** | **`ignore.case = TRUE`** |
 | 140 |  | `)` |
 | 141 |  | `}` |
 | 142 |  |  |
-| 143 | 4x | `list(` |
-| 144 | 4x | `scene_id = scene_id,` |
-| 145 | 4x | `filename = filename,` |
-| 146 | 4x | `url = paste0("/vsicurl/", url)` |
-| 147 |  | `)` |
-| 148 |  | `})` |
-| 149 |  |  |
-| 150 |  | *`# Optional filtering by band pattern in the filename (e.g. "SR_B3", "SR_B5")`* |
-| 151 | 1x | `if (!is.null(bands) && length(bands) > 0L) {` |
-| 152 | 1x | `pattern <- paste(bands, collapse = "\|")` |
-| 153 | 1x | `records <- purrr::keep(records, function(rec) {` |
-| 154 | 4x | `grepl(pattern, rec$filename, ignore.case = TRUE)` |
-| 155 |  | `})` |
-| 156 |  | `}` |
-| 157 |  |  |
-| 158 | 1x | `if (length(records) == 0L) {` |
-| **159** | **!** | **`return(list())`** |
-| 160 |  | `}` |
-| 161 |  |  |
-| 162 |  | *`# Group by scene_id`* |
-| 163 | 1x | `group_keys <- purrr::map_chr(records, "scene_id")` |
-| 164 | 1x | `split(records, group_keys) \|>` |
-| 165 | 1x | `purrr::map(function(scene_records) {` |
-| 166 | 2x | `urls <- purrr::map_chr(scene_records, "url")` |
-| 167 | 2x | `names(urls) <- purrr::map_chr(scene_records, "filename")` |
-| 168 | 2x | `urls` |
-| 169 |  | `})` |
-| 170 |  | `}` |
+| 143 |  | *`#' Extract streaming COG URLs from an M2M download response`* |
+| 144 |  | *`#'`* |
+| 145 |  | *`#' Extracts individual band file URLs from an M2M download-request or`* |
+| 146 |  | *``#' download-retrieve response and formats them with the `/vsicurl/` prefix,``* |
+| 147 |  | *`#' grouped by parent scene ID.`* |
+| 148 |  | *`#'`* |
+| 149 |  | *``#' @param resp An `httr2_response` from performing a request built by``* |
+| 150 |  | *`#'   [m2m_cloud_request()].`* |
+| 151 |  | *`#' @param bands Optional character vector of band suffixes/patterns to keep`* |
+| 152 |  | *``#'   (e.g., `c("SR_B3", "SR_B5")`). If `NULL`, returns all available band files.``* |
+| 153 |  | *`#'`* |
+| 154 |  | *`#' @return A named list of character vectors grouped by scene identifier, where`* |
+| 155 |  | *``#'   each element contains `/vsicurl/` prefix-adjusted URLs for that scene.``* |
+| 156 |  | *`#' @export`* |
+| 157 |  | `m2m_cloud_urls <- function(resp, bands = NULL) {` |
+| 158 | 1x | `data <- m2m_data(resp)` |
+| 159 | 1x | `downloads <- data[["availableDownloads"]]` |
+| 160 |  |  |
+| 161 | 1x | `if (is.null(downloads) \|\| length(downloads) == 0L) {` |
+| **162** | **!** | **`return(list())`** |
+| 163 |  | `}` |
+| 164 |  |  |
+| 165 |  | *`# Extract raw URLs and clean filenames`* |
+| 166 | 1x | `records <- purrr::map(downloads, function(dl) {` |
+| 167 | 4x | `url <- nonempty_string(dl[["url"]], "download URL")` |
+| 168 | 4x | `filename <- basename(sub("[?#].*$", "", url))` |
+| 169 | 4x | `scene_id <- derive_parent_scene_id(filename, dl[["entityId"]])` |
+| 170 |  |  |
+| 171 | 4x | `list(` |
+| 172 | 4x | `scene_id = scene_id,` |
+| 173 | 4x | `filename = filename,` |
+| 174 | 4x | `url = paste0("/vsicurl/", url)` |
+| 175 |  | `)` |
+| 176 |  | `})` |
+| 177 |  |  |
+| 178 |  | *`# Optional filtering by band pattern in the filename (e.g. "SR_B3", "SR_B5")`* |
+| 179 | 1x | `if (!is.null(bands) && length(bands) > 0L) {` |
+| **180** | **!** | **`pattern <- paste(bands, collapse = "\|")`** |
+| **181** | **!** | **`records <- purrr::keep(records, function(rec) {`** |
+| **182** | **!** | **`grepl(pattern, rec$filename, ignore.case = TRUE)`** |
+| 183 |  | `})` |
+| 184 |  | `}` |
+| 185 |  |  |
+| 186 | 1x | `if (length(records) == 0L) {` |
+| **187** | **!** | **`return(list())`** |
+| 188 |  | `}` |
+| 189 |  |  |
+| 190 |  | *`# Group by scene_id`* |
+| 191 | 1x | `group_keys <- purrr::map_chr(records, "scene_id")` |
+| 192 | 1x | `split(records, group_keys) \|>` |
+| 193 | 1x | `purrr::map(function(scene_records) {` |
+| 194 | 2x | `urls <- purrr::map_chr(scene_records, "url")` |
+| 195 | 2x | `names(urls) <- purrr::map_chr(scene_records, "filename")` |
+| 196 | 2x | `urls` |
+| 197 |  | `})` |
+| 198 |  | `}` |
 
 ## R/m2m-core.r
 
 | Line | Coverage | Source |
 | ---: | :--- | :--- |
-| 1 |  | *`#' Build a USGS M2M API request`* |
+| 1 |  | *`#' Apply configuration settings to an M2M request`* |
 | 2 |  | *`#'`* |
-| 3 |  | *`#' @param endpoint Relative M2M API endpoint path (no leading slash).`* |
-| 4 |  | *`#' @param body Named list serialized as a JSON request body.`* |
-| 5 |  | *`#' @param session Optional M2M session token from [m2m_login()].`* |
-| 6 |  | *`#' @param config Configuration object from [m2m_config()].`* |
-| 7 |  | *`#'`* |
-| 8 |  | *`#' @return An [httr2::request()] object.`* |
-| 9 |  | *`#' @export`* |
-| 10 |  | `m2m_request <- function(` |
-| 11 |  | `endpoint,` |
-| 12 |  | `body,` |
-| 13 |  | `session = NULL,` |
-| 14 |  | `config = m2m_config()` |
-| 15 |  | `) {` |
-| 16 | 9x | `req <- httr2::request(api_endpoint_url(` |
-| 17 | 9x | `endpoint,` |
-| 18 | 9x | `config,` |
-| 19 | 9x | `"m2m.cr.usgs.gov"` |
-| 20 |  | `)) \|>` |
-| 21 | 9x | `httr2::req_user_agent(config$user_agent) \|>` |
-| 22 | 9x | `httr2::req_body_json(body, auto_unbox = TRUE)` |
-| 23 |  |  |
-| 24 | 8x | `if (!is.null(session)) {` |
-| 25 | 7x | `req <- httr2::req_headers_redacted(req, "X-Auth-Token" = session)` |
-| 26 |  | `}` |
-| 27 |  |  |
-| 28 | 8x | `req` |
-| 29 |  | `}` |
-| 30 |  |  |
-| 31 |  | *`#' Extract data from an M2M API response`* |
-| 32 |  | *`#'`* |
-| 33 |  | *``#' Validates HTTP status and checks the M2M response envelope for `errorCode`.``* |
-| 34 |  | *``#' A successful M2M response may return `NULL` data (for example, `logout`).``* |
-| 35 |  | *`#'`* |
-| 36 |  | *``#' @param resp An `httr2_response` object returned by performing an M2M request.``* |
-| 37 |  | *`#'`* |
-| 38 |  | *``#' @return The `data` element of the decoded JSON response envelope.``* |
-| 39 |  | *`#' @export`* |
-| 40 |  | `m2m_data <- function(resp) {` |
-| 41 | 18x | `httr2::resp_check_status(resp)` |
-| 42 | 18x | `envelope <- httr2::resp_body_json(resp, simplifyVector = FALSE)` |
-| 43 |  |  |
-| 44 | 18x | `if (!is.null(envelope[["errorCode"]])) {` |
-| 45 | 1x | `detail <- envelope[["errorMessage"]]` |
-| 46 | 1x | `if (is.null(detail)) {` |
-| **47** | **!** | **`detail <- "No error message supplied."`** |
-| 48 |  | `}` |
-| 49 | 1x | `stop(` |
-| 50 | 1x | `"M2M error ",` |
-| 51 | 1x | `envelope[["errorCode"]],` |
-| 52 |  | `": ",` |
-| 53 | 1x | `detail,` |
-| 54 | 1x | `call. = FALSE` |
-| 55 |  | `)` |
-| 56 |  | `}` |
-| 57 |  |  |
-| 58 | 17x | `envelope[["data"]]` |
-| 59 |  | `}` |
-| 60 |  |  |
-| 61 |  | *`#' Build an M2M login-token request`* |
-| 62 |  | *`#'`* |
-| 63 |  | *``#' Reads credentials from the `USGS_M2M_USERNAME` and `USGS_M2M_TOKEN```* |
-| 64 |  | *`#' environment variables. Do not serialize the returned request to disk.`* |
-| 65 |  | *`#'`* |
-| 66 |  | *`#' @inheritParams m2m_request`* |
-| 67 |  | *`#'`* |
-| 68 |  | *`#' @return An [httr2::request()] object.`* |
-| 69 |  | *`#' @export`* |
-| 70 |  | `m2m_login <- function(config = m2m_config()) {` |
-| **71** | **!** | **`m2m_request(`** |
-| **72** | **!** | **`endpoint = "login-token",`** |
-| **73** | **!** | **`body = list(`** |
-| **74** | **!** | **`username = m2m_username(),`** |
-| **75** | **!** | **`token = m2m_token(),`** |
-| **76** | **!** | **`catalogId = "EE"`** |
-| 77 |  | `),` |
-| **78** | **!** | **`config = config`** |
-| 79 |  | `)` |
-| 80 |  | `}` |
-| 81 |  |  |
-| 82 |  | *`#' Build an M2M logout request`* |
-| 83 |  | *`#'`* |
-| 84 |  | *`#' @inheritParams m2m_request`* |
-| 85 |  | *`#'`* |
-| 86 |  | *`#' @return An [httr2::request()] object.`* |
-| 87 |  | *`#' @export`* |
-| 88 |  | `m2m_logout <- function(session, config = m2m_config()) {` |
-| **89** | **!** | **`m2m_request("logout", list(), session = session, config = config)`** |
-| 90 |  | `}` |
-| 91 |  |  |
-| 92 |  | *`#' Build an M2M dataset-search request`* |
-| 93 |  | *`#'`* |
-| 94 |  | *`#' @inheritParams m2m_request`* |
-| 95 |  | *`#'`* |
-| 96 |  | *`#' @return An [httr2::request()] object.`* |
-| 97 |  | *`#' @export`* |
-| 98 |  | `m2m_search_datasets <- function(session, config = m2m_config()) {` |
-| **99** | **!** | **`m2m_request(`** |
-| **100** | **!** | **`endpoint = "dataset-search",`** |
-| **101** | **!** | **`body = list(catalog = "EE"),`** |
-| **102** | **!** | **`session = session,`** |
-| **103** | **!** | **`config = config`** |
-| 104 |  | `)` |
-| 105 |  | `}` |
+| 3 |  | *``#' @param req An `httr2_request` object.``* |
+| 4 |  | *`#' @param config Configuration object.`* |
+| 5 |  | *`#' @param endpoint Character scalar API endpoint.`* |
+| 6 |  | *`#'`* |
+| 7 |  | *``#' @return An updated `httr2_request` object.``* |
+| 8 |  | *`#' @noRd`* |
+| 9 |  | `m2m_config_apply <- function(req, config, endpoint = NULL) {` |
+| 10 |  | *`# Apply general httr2 request settings`* |
+| 11 | 18x | `req <- req \|>` |
+| 12 | 18x | `httr2::req_user_agent(config$user_agent) \|>` |
+| 13 | 18x | `httr2::req_timeout(config$timeout_seconds) \|>` |
+| 14 | 18x | `httr2::req_retry(` |
+| 15 | 18x | `max_tries = config$max_api_tries,` |
+| 16 | 18x | `max_seconds = config$max_api_wait_seconds` |
+| 17 |  | `)` |
+| 18 |  |  |
+| 19 |  | *`# Apply body parameters based on the endpoint`* |
+| 20 | 17x | `if (!is.null(endpoint)) {` |
+| 21 | 8x | `if (endpoint == "login-token") {` |
+| **22** | **!** | **`req <- httr2::req_body_json_modify(`** |
+| **23** | **!** | **`req,`** |
+| **24** | **!** | **`catalogId = config$catalog_id`** |
+| 25 |  | `)` |
+| 26 | 8x | `} else if (endpoint == "dataset-search") {` |
+| **27** | **!** | **`req <- httr2::req_body_json_modify(`** |
+| **28** | **!** | **`req,`** |
+| **29** | **!** | **`catalog = config$catalog_id`** |
+| 30 |  | `)` |
+| 31 |  | `}` |
+| 32 |  | `}` |
+| 33 |  |  |
+| 34 | 17x | `req` |
+| 35 |  | `}` |
+| 36 |  |  |
+| 37 |  | *`#' Build a USGS M2M API request`* |
+| 38 |  | *`#'`* |
+| 39 |  | *`#' @param endpoint Relative M2M API endpoint path (no leading slash).`* |
+| 40 |  | *`#' @param body Named list serialized as a JSON request body.`* |
+| 41 |  | *`#' @param session Optional M2M session token from [m2m_login()].`* |
+| 42 |  | *`#' @param config Configuration object from [m2m_config()].`* |
+| 43 |  | *`#'`* |
+| 44 |  | *`#' @return An [httr2::request()] object.`* |
+| 45 |  | *`#' @export`* |
+| 46 |  | `m2m_request <- function(` |
+| 47 |  | `endpoint,` |
+| 48 |  | `body,` |
+| 49 |  | `session = NULL,` |
+| 50 |  | `config = m2m_config()` |
+| 51 |  | `) {` |
+| 52 | 9x | `req <- httr2::request(api_endpoint_url(` |
+| 53 | 9x | `endpoint,` |
+| 54 | 9x | `config,` |
+| 55 | 9x | `"m2m.cr.usgs.gov"` |
+| 56 |  | `)) \|>` |
+| 57 | 9x | `httr2::req_body_json(body, auto_unbox = TRUE) \|>` |
+| 58 | 9x | `m2m_config_apply(config, endpoint)` |
+| 59 |  |  |
+| 60 | 8x | `if (!is.null(session)) {` |
+| 61 | 7x | `req <- httr2::req_headers_redacted(req, "X-Auth-Token" = session)` |
+| 62 |  | `}` |
+| 63 |  |  |
+| 64 | 8x | `req` |
+| 65 |  | `}` |
+| 66 |  |  |
+| 67 |  | *`#' Extract data from an M2M API response`* |
+| 68 |  | *`#'`* |
+| 69 |  | *``#' Validates HTTP status and checks the M2M response envelope for `errorCode`.``* |
+| 70 |  | *``#' A successful M2M response may return `NULL` data (for example, `logout`).``* |
+| 71 |  | *`#'`* |
+| 72 |  | *``#' @param resp An `httr2_response` object returned by performing an M2M request.``* |
+| 73 |  | *`#'`* |
+| 74 |  | *``#' @return The `data` element of the decoded JSON response envelope.``* |
+| 75 |  | *`#' @export`* |
+| 76 |  | `m2m_data <- function(resp) {` |
+| 77 | 18x | `httr2::resp_check_status(resp)` |
+| 78 | 18x | `envelope <- httr2::resp_body_json(resp, simplifyVector = FALSE)` |
+| 79 |  |  |
+| 80 | 18x | `if (!is.null(envelope[["errorCode"]])) {` |
+| 81 | 1x | `detail <- envelope[["errorMessage"]]` |
+| 82 | 1x | `if (is.null(detail)) {` |
+| **83** | **!** | **`detail <- "No error message supplied."`** |
+| 84 |  | `}` |
+| 85 | 1x | `stop(` |
+| 86 | 1x | `"M2M error ",` |
+| 87 | 1x | `envelope[["errorCode"]],` |
+| 88 |  | `": ",` |
+| 89 | 1x | `detail,` |
+| 90 | 1x | `call. = FALSE` |
+| 91 |  | `)` |
+| 92 |  | `}` |
+| 93 |  |  |
+| 94 | 17x | `envelope[["data"]]` |
+| 95 |  | `}` |
+| 96 |  |  |
+| 97 |  | *`#' Build an M2M login-token request`* |
+| 98 |  | *`#'`* |
+| 99 |  | *``#' Reads credentials from the `USGS_M2M_USERNAME` and `USGS_M2M_TOKEN```* |
+| 100 |  | *`#' environment variables. Do not serialize the returned request to disk.`* |
+| 101 |  | *`#'`* |
+| 102 |  | *`#' @inheritParams m2m_request`* |
+| 103 |  | *`#'`* |
+| 104 |  | *`#' @return An [httr2::request()] object.`* |
+| 105 |  | *`#' @export`* |
+| 106 |  | `m2m_login <- function(config = m2m_config()) {` |
+| **107** | **!** | **`m2m_request(`** |
+| **108** | **!** | **`endpoint = "login-token",`** |
+| **109** | **!** | **`body = list(`** |
+| **110** | **!** | **`username = m2m_username(),`** |
+| **111** | **!** | **`token = m2m_token()`** |
+| 112 |  | `),` |
+| **113** | **!** | **`config = config`** |
+| 114 |  | `)` |
+| 115 |  | `}` |
+| 116 |  |  |
+| 117 |  | *`#' Build an M2M logout request`* |
+| 118 |  | *`#'`* |
+| 119 |  | *`#' @inheritParams m2m_request`* |
+| 120 |  | *`#'`* |
+| 121 |  | *`#' @return An [httr2::request()] object.`* |
+| 122 |  | *`#' @export`* |
+| 123 |  | `m2m_logout <- function(session, config = m2m_config()) {` |
+| **124** | **!** | **`m2m_request("logout", list(), session = session, config = config)`** |
+| 125 |  | `}` |
+| 126 |  |  |
+| 127 |  | *`#' Build an M2M dataset-search request`* |
+| 128 |  | *`#'`* |
+| 129 |  | *`#' @inheritParams m2m_request`* |
+| 130 |  | *`#'`* |
+| 131 |  | *`#' @return An [httr2::request()] object.`* |
+| 132 |  | *`#' @export`* |
+| 133 |  | `m2m_search_datasets <- function(session, config = m2m_config()) {` |
+| **134** | **!** | **`m2m_request(`** |
+| **135** | **!** | **`endpoint = "dataset-search",`** |
+| **136** | **!** | **`body = list(),`** |
+| **137** | **!** | **`session = session,`** |
+| **138** | **!** | **`config = config`** |
+| 139 |  | `)` |
+| 140 |  | `}` |
 
 ## R/m2m-downloads.r
 
@@ -813,33 +905,33 @@
 | 182 |  | `products,` |
 | 183 |  | `config = m2m_config()` |
 | 184 |  | `) {` |
-| 185 | 1x | `data <- m2m_data(resp)` |
+| 185 | 2x | `data <- m2m_data(resp)` |
 | 186 |  |  |
 | 187 |  | *`# Extract label from original request body if present`* |
-| 188 | 1x | `req_body_data <- resp[["request"]][["body"]][["data"]]` |
-| 189 | 1x | `if (!is.list(req_body_data) \|\| !("label" %in% names(req_body_data))) {` |
+| 188 | 2x | `req_body_data <- resp[["request"]][["body"]][["data"]]` |
+| 189 | 2x | `if (!is.list(req_body_data) \|\| !("label" %in% names(req_body_data))) {` |
 | **190** | **!** | **`stop(`** |
 | **191** | **!** | **`"Failed to extract transaction label from the download response. ",`** |
 | **192** | **!** | **`"Ensure the response was generated by m2m_request_downloads().",`** |
 | **193** | **!** | **`call. = FALSE`** |
 | 194 |  | `)` |
 | 195 |  | `}` |
-| 196 | 1x | `server_label <- nonempty_string(req_body_data[["label"]], "label")` |
+| 196 | 2x | `server_label <- nonempty_string(req_body_data[["label"]], "label")` |
 | 197 |  |  |
-| 198 | 1x | `pending <- data[["preparingDownloads"]]` |
-| 199 | 1x | `if (is.null(pending)) {` |
+| 198 | 2x | `pending <- data[["preparingDownloads"]]` |
+| 199 | 2x | `if (is.null(pending)) {` |
 | **200** | **!** | **`pending <- list()`** |
 | 201 |  | `}` |
 | 202 |  |  |
-| 203 | 1x | `new_download_plan(` |
-| 204 | 1x | `ready = plan_ready_downloads(` |
-| 205 | 1x | `data[["availableDownloads"]],` |
-| 206 | 1x | `products,` |
-| 207 | 1x | `config` |
+| 203 | 2x | `new_download_plan(` |
+| 204 | 2x | `ready = plan_ready_downloads(` |
+| 205 | 2x | `data[["availableDownloads"]],` |
+| 206 | 2x | `products,` |
+| 207 | 2x | `config` |
 | 208 |  | `),` |
-| 209 | 1x | `pending = pending,` |
-| 210 | 1x | `completed = list(),` |
-| 211 | 1x | `label = server_label` |
+| 209 | 2x | `pending = pending,` |
+| 210 | 2x | `completed = list(),` |
+| 211 | 2x | `label = server_label` |
 | 212 |  | `)` |
 | 213 |  | `}` |
 | 214 |  |  |
@@ -931,114 +1023,164 @@
 | 300 | 1x | `plan` |
 | 301 |  | `}` |
 | 302 |  |  |
-| 303 |  | *`#' Map an M2M downloadSystem to a filename extension`* |
-| 304 |  | *`#' @noRd`* |
-| 305 |  | `get_download_extension <- function(product) {` |
-| 306 | 2x | `system <- product$downloadSystem` |
-| 307 | 2x | `if (!is.null(system) && system %in% c("ls_zip", "dds")) {` |
-| 308 | 2x | `return(".zip")` |
-| 309 |  | `}` |
-| 310 |  |  |
-| **311** | **!** | **`stop(`** |
-| **312** | **!** | **`"No filename extension defined for download system: ",`** |
-| **313** | **!** | **`system,`** |
-| **314** | **!** | **`call. = FALSE`** |
-| 315 |  | `)` |
-| 316 |  | `}` |
-| 317 |  |  |
-| 318 |  | *`#' Derive and validate unique filenames for ready M2M downloads`* |
-| 319 |  | *`#' @noRd`* |
-| 320 |  | `build_download_filenames <- function(downloads, products) {` |
-| 321 | 2x | `if (length(downloads) == 0L) {` |
-| **322** | **!** | **`return(character())`** |
-| 323 |  | `}` |
-| 324 |  |  |
-| 325 | 2x | `product_entity_ids <- purrr::map_chr(products, function(product) {` |
-| 326 | 3x | `nonempty_string(product[["entityId"]], "Selected product entityId")` |
-| 327 |  | `})` |
-| 328 | 2x | `if (anyDuplicated(product_entity_ids)) {` |
-| **329** | **!** | **`stop("Selected products must have unique entityIds.", call. = FALSE)`** |
-| 330 |  | `}` |
-| 331 |  |  |
-| 332 | 2x | `product_ids <- purrr::map_chr(products, function(product) {` |
-| 333 | 3x | `nonempty_string(product[["id"]], "Selected product id")` |
-| 334 |  | `})` |
-| 335 | 2x | `download_entity_ids <- purrr::map_chr(downloads, function(download) {` |
-| 336 | 2x | `nonempty_string(download[["entityId"]], "Download entityId")` |
-| 337 |  | `})` |
-| 338 | 2x | `if (anyDuplicated(download_entity_ids)) {` |
-| **339** | **!** | **`stop(`** |
-| **340** | **!** | **`"Ready download records must have unique entityIds.",`** |
-| **341** | **!** | **`call. = FALSE`** |
-| 342 |  | `)` |
+| 303 |  | *`#' Derive a filename extension from a download URL or product downloadSystem`* |
+| 304 |  | *`#'`* |
+| 305 |  | *`#' Attempts to extract a known archive/raster extension from the signed URL path`* |
+| 306 |  | *``#' first, then falls back to mapping `product$downloadSystem`.``* |
+| 307 |  | *`#'`* |
+| 308 |  | *`#' @param product Selected product option record.`* |
+| 309 |  | *`#' @param url Optional download URL string.`* |
+| 310 |  | *``#' @return Character scalar file extension including leading dot (e.g. `".zip"`).``* |
+| 311 |  | *`#' @noRd`* |
+| 312 |  | `get_download_extension <- function(product, url = NULL) {` |
+| 313 |  | *`# 1. Try extracting an explicit file extension from the URL path (before ? or #)`* |
+| 314 |  | `if (` |
+| 315 | 4x | `!is.null(url) &&` |
+| 316 | 4x | `is.character(url) &&` |
+| 317 | 4x | `length(url) == 1L &&` |
+| 318 | 4x | `nzchar(url)` |
+| 319 |  | `) {` |
+| 320 | 4x | `clean_path <- sub("[?#].*$", "", url)` |
+| 321 | 4x | `url_base <- basename(clean_path)` |
+| 322 | 4x | `ext_match <- regmatches(` |
+| 323 | 4x | `url_base,` |
+| 324 | 4x | `regexpr(` |
+| 325 | 4x | `"\\.(tar\\.gz\|tgz\|tar\\.bz2\|tar\|zip\|tif\|tiff\|nc\|hdf\|h5\|jp2)$",` |
+| 326 | 4x | `url_base,` |
+| 327 | 4x | `ignore.case = TRUE` |
+| 328 |  | `)` |
+| 329 |  | `)` |
+| 330 | 4x | `if (length(ext_match) == 1L && nzchar(ext_match)) {` |
+| 331 | 3x | `return(tolower(ext_match))` |
+| 332 |  | `}` |
+| 333 |  | `}` |
+| 334 |  |  |
+| 335 |  | *`# 2. Fall back to product$downloadSystem mapping across USGS collections`* |
+| 336 | 1x | `system <- tolower(trimws(product$downloadSystem %\|\|% ""))` |
+| 337 |  |  |
+| 338 | 1x | `if (system %in% c("ls_zip", "dds", "dds_ms", "zip")) {` |
+| **339** | **!** | **`return(".zip")`** |
+| 340 |  | `}` |
+| 341 | 1x | `if (system %in% c("tgz", "tar.gz", "ls_tar", "dds_tar")) {` |
+| **342** | **!** | **`return(".tar.gz")`** |
 | 343 |  | `}` |
-| 344 |  |  |
-| 345 | 2x | `indices <- match(download_entity_ids, product_entity_ids)` |
-| 346 | 2x | `if (anyNA(indices)) {` |
-| **347** | **!** | **`stop(`** |
-| **348** | **!** | **`"No selected product for download entityId(s): ",`** |
-| **349** | **!** | **`paste(download_entity_ids[is.na(indices)], collapse = ", "),`** |
-| **350** | **!** | **`call. = FALSE`** |
-| 351 |  | `)` |
-| 352 |  | `}` |
-| 353 |  |  |
-| 354 | 2x | `filenames <- purrr::map_chr(seq_along(downloads), function(i) {` |
-| 355 | 2x | `download <- downloads[[i]]` |
-| 356 | 2x | `product <- products[[indices[[i]]]]` |
-| 357 |  |  |
-| 358 | 2x | `if ("productId" %in% names(download)) {` |
-| 359 | 2x | `returned_id <- nonempty_string(` |
-| 360 | 2x | `download[["productId"]],` |
-| 361 | 2x | `"Download productId"` |
-| 362 |  | `)` |
-| 363 | 2x | `if (!identical(returned_id, product_ids[[indices[[i]]]])) {` |
-| **364** | **!** | **`stop(`** |
-| **365** | **!** | **`"Download productId does not match selected product for entityId: ",`** |
-| **366** | **!** | **`download_entity_ids[[i]],`** |
-| **367** | **!** | **`call. = FALSE`** |
-| 368 |  | `)` |
-| 369 |  | `}` |
-| 370 |  | `}` |
-| 371 |  |  |
-| 372 | 2x | `if (!is.null(product[["downloadName"]])) {` |
-| **373** | **!** | **`return(nonempty_string(product[["downloadName"]], "downloadName"))`** |
-| 374 |  | `}` |
-| 375 |  |  |
-| 376 | 2x | `display_id <- nonempty_string(product[["displayId"]], "displayId")` |
-| 377 | 2x | `paste0(display_id, get_download_extension(product))` |
+| 344 | 1x | `if (system %in% c("tar", "folder")) {` |
+| 345 | 1x | `return(".tar")` |
+| 346 |  | `}` |
+| **347** | **!** | **`if (system %in% c("tif", "tiff", "geotiff", "cog")) {`** |
+| **348** | **!** | **`return(".tif")`** |
+| 349 |  | `}` |
+| 350 |  |  |
+| **351** | **!** | **`stop(`** |
+| **352** | **!** | **`"No filename extension defined for download system: '",`** |
+| **353** | **!** | **`product$downloadSystem %\|\|% "NULL",`** |
+| 354 |  | `"'.",` |
+| **355** | **!** | **`call. = FALSE`** |
+| 356 |  | `)` |
+| 357 |  | `}` |
+| 358 |  |  |
+| 359 |  | *`#' Derive and validate unique filenames for ready M2M downloads`* |
+| 360 |  | *`#' @noRd`* |
+| 361 |  | `build_download_filenames <- function(downloads, products) {` |
+| 362 | 3x | `if (length(downloads) == 0L) {` |
+| **363** | **!** | **`return(character())`** |
+| 364 |  | `}` |
+| 365 |  |  |
+| 366 | 3x | `product_entity_ids <- purrr::map_chr(products, function(product) {` |
+| 367 | 5x | `nonempty_string(product[["entityId"]], "Selected product entityId")` |
+| 368 |  | `})` |
+| 369 | 3x | `if (anyDuplicated(product_entity_ids)) {` |
+| **370** | **!** | **`stop("Selected products must have unique entityIds.", call. = FALSE)`** |
+| 371 |  | `}` |
+| 372 |  |  |
+| 373 | 3x | `product_ids <- purrr::map_chr(products, function(product) {` |
+| 374 | 5x | `nonempty_string(product[["id"]], "Selected product id")` |
+| 375 |  | `})` |
+| 376 | 3x | `download_entity_ids <- purrr::map_chr(downloads, function(download) {` |
+| 377 | 4x | `nonempty_string(download[["entityId"]], "Download entityId")` |
 | 378 |  | `})` |
-| 379 |  |  |
-| 380 | 2x | `if (anyDuplicated(tolower(filenames))) {` |
-| **381** | **!** | **`stop(`** |
-| **382** | **!** | **`"Download filenames collide when compared case-insensitively.",`** |
-| **383** | **!** | **`call. = FALSE`** |
-| 384 |  | `)` |
-| 385 |  | `}` |
-| 386 |  |  |
-| 387 | 2x | `filenames` |
-| 388 |  | `}` |
-| 389 |  |  |
-| 390 |  | *`#' Convert ready M2M download records into m2m_download_job() entries`* |
-| 391 |  | *`#' @noRd`* |
-| 392 |  | `plan_ready_downloads <- function(downloads, products, config) {` |
-| 393 | 2x | `if (length(downloads) == 0L) {` |
-| **394** | **!** | **`return(list())`** |
-| 395 |  | `}` |
-| 396 | 2x | `if (!is.null(downloads[["url"]])) {` |
-| **397** | **!** | **`downloads <- list(downloads)`** |
-| 398 |  | `}` |
-| 399 |  |  |
-| 400 | 2x | `filenames <- build_download_filenames(downloads, products)` |
-| 401 |  |  |
-| 402 | 2x | `purrr::map2(downloads, filenames, function(download, filename) {` |
-| 403 | 2x | `m2m_download_job(` |
-| 404 | 2x | `url = download[["url"]],` |
-| 405 | 2x | `filename = filename,` |
-| 406 | 2x | `config = config,` |
-| 407 | 2x | `download_id = download[["downloadId"]]` |
-| 408 |  | `)` |
-| 409 |  | `})` |
+| 379 | 3x | `if (anyDuplicated(download_entity_ids)) {` |
+| **380** | **!** | **`stop(`** |
+| **381** | **!** | **`"Ready download records must have unique entityIds.",`** |
+| **382** | **!** | **`call. = FALSE`** |
+| 383 |  | `)` |
+| 384 |  | `}` |
+| 385 |  |  |
+| 386 | 3x | `indices <- match(download_entity_ids, product_entity_ids)` |
+| 387 | 3x | `if (anyNA(indices)) {` |
+| **388** | **!** | **`stop(`** |
+| **389** | **!** | **`"No selected product for download entityId(s): ",`** |
+| **390** | **!** | **`paste(download_entity_ids[is.na(indices)], collapse = ", "),`** |
+| **391** | **!** | **`call. = FALSE`** |
+| 392 |  | `)` |
+| 393 |  | `}` |
+| 394 |  |  |
+| 395 | 3x | `filenames <- purrr::map_chr(seq_along(downloads), function(i) {` |
+| 396 | 4x | `download <- downloads[[i]]` |
+| 397 | 4x | `product <- products[[indices[[i]]]]` |
+| 398 |  |  |
+| 399 | 4x | `if ("productId" %in% names(download)) {` |
+| 400 | 4x | `returned_id <- nonempty_string(` |
+| 401 | 4x | `download[["productId"]],` |
+| 402 | 4x | `"Download productId"` |
+| 403 |  | `)` |
+| 404 | 4x | `if (!identical(returned_id, product_ids[[indices[[i]]]])) {` |
+| **405** | **!** | **`stop(`** |
+| **406** | **!** | **`"Download productId does not match selected product for entityId: ",`** |
+| **407** | **!** | **`download_entity_ids[[i]],`** |
+| **408** | **!** | **`call. = FALSE`** |
+| 409 |  | `)` |
 | 410 |  | `}` |
+| 411 |  | `}` |
+| 412 |  |  |
+| 413 | 4x | `if (!is.null(product[["downloadName"]])) {` |
+| **414** | **!** | **`return(nonempty_string(product[["downloadName"]], "downloadName"))`** |
+| 415 |  | `}` |
+| 416 |  |  |
+| 417 | 4x | `display_id <- nonempty_string(product[["displayId"]], "displayId")` |
+| 418 | 4x | `ext <- get_download_extension(product, url = download[["url"]])` |
+| 419 |  |  |
+| 420 |  | *`# Avoid doubling the extension if displayId already ends with it`* |
+| 421 | 4x | `if (endsWith(tolower(display_id), tolower(ext))) {` |
+| **422** | **!** | **`display_id`** |
+| 423 |  | `} else {` |
+| 424 | 4x | `paste0(display_id, ext)` |
+| 425 |  | `}` |
+| 426 |  | `})` |
+| 427 |  |  |
+| 428 | 3x | `if (anyDuplicated(tolower(filenames))) {` |
+| **429** | **!** | **`stop(`** |
+| **430** | **!** | **`"Download filenames collide when compared case-insensitively.",`** |
+| **431** | **!** | **`call. = FALSE`** |
+| 432 |  | `)` |
+| 433 |  | `}` |
+| 434 |  |  |
+| 435 | 3x | `filenames` |
+| 436 |  | `}` |
+| 437 |  |  |
+| 438 |  | *`#' Convert ready M2M download records into m2m_download_job() entries`* |
+| 439 |  | *`#' @noRd`* |
+| 440 |  | `plan_ready_downloads <- function(downloads, products, config) {` |
+| 441 | 3x | `if (length(downloads) == 0L) {` |
+| **442** | **!** | **`return(list())`** |
+| 443 |  | `}` |
+| 444 | 3x | `if (!is.null(downloads[["url"]])) {` |
+| **445** | **!** | **`downloads <- list(downloads)`** |
+| 446 |  | `}` |
+| 447 |  |  |
+| 448 | 3x | `filenames <- build_download_filenames(downloads, products)` |
+| 449 |  |  |
+| 450 | 3x | `purrr::map2(downloads, filenames, function(download, filename) {` |
+| 451 | 4x | `m2m_download_job(` |
+| 452 | 4x | `url = download[["url"]],` |
+| 453 | 4x | `filename = filename,` |
+| 454 | 4x | `config = config,` |
+| 455 | 4x | `download_id = download[["downloadId"]],` |
+| 456 | 4x | `entity_id = download[["entityId"]],` |
+| 457 | 4x | `product_id = download[["productId"]]` |
+| 458 |  | `)` |
+| 459 |  | `})` |
+| 460 |  | `}` |
 
 ## R/m2m-scenes.r
 
@@ -1264,14 +1406,14 @@
 | 2 |  | *`#' @noRd`* |
 | 3 |  | `nonempty_string <- function(x, field) {` |
 | 4 |  | `if (` |
-| 5 | 141x | `!is.character(x) \|\|` |
-| 6 | 141x | `length(x) != 1L \|\|` |
-| 7 | 141x | `is.na(x) \|\|` |
-| 8 | 141x | `!nzchar(trimws(x))` |
+| 5 | 169x | `!is.character(x) \|\|` |
+| 6 | 169x | `length(x) != 1L \|\|` |
+| 7 | 169x | `is.na(x) \|\|` |
+| 8 | 169x | `!nzchar(trimws(x))` |
 | 9 |  | `) {` |
 | 10 | 2x | `stop(field, " must be a nonblank character scalar.", call. = FALSE)` |
 | 11 |  | `}` |
-| 12 | 139x | `x` |
+| 12 | 167x | `x` |
 | 13 |  | `}` |
 | 14 |  |  |
 | 15 |  | *`#' Assert a nonnegative integer-valued numeric scalar`* |
