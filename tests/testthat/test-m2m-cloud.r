@@ -57,57 +57,49 @@ test_that("m2m_cloud_request extracts secondaryDownloads across single and multi
   )
 })
 
-test_that("m2m_cloud_urls groups assets by parent scene ID and applies /vsicurl/", {
-  # Mock realistic USGS response with synthetic L2SR_ entityId per band
+
+test_that("m2m_cloud_urls groups non-Landsat 8/9 and generic secondary assets by scene", {
   mock_dl_resp <- mock_m2m_resp(
     data = list(
       availableDownloads = list(
         list(
-          downloadId = "dl_1",
-          entityId = "L2SR_LC08_L2SP_045028_20240624_20240708_02_T1_SR_B3_TIF",
-          url = "https://landsatlook.usgs.gov/data/LC08_L2SP_045028_20240624_20240708_02_T1_SR_B3.TIF?Expires=123"
+          downloadId = "dl_le7_b1",
+          entityId = "L2SR_LE07_L2SP_045028_20050710_20200914_02_T1_SR_B1_TIF",
+          url = "https://landsatlook.usgs.gov/data/LE07_L2SP_045028_20050710_20200914_02_T1_SR_B1.TIF"
         ),
         list(
-          downloadId = "dl_2",
-          entityId = "L2SR_LC08_L2SP_045028_20240624_20240708_02_T1_SR_B5_TIF",
-          url = "https://landsatlook.usgs.gov/data/LC08_L2SP_045028_20240624_20240708_02_T1_SR_B5.TIF?Expires=123"
+          downloadId = "dl_le7_b2",
+          entityId = "L2SR_LE07_L2SP_045028_20050710_20200914_02_T1_SR_B2_TIF",
+          url = "https://landsatlook.usgs.gov/data/LE07_L2SP_045028_20050710_20200914_02_T1_SR_B2.TIF"
         ),
         list(
-          downloadId = "dl_3",
-          entityId = "L2SR_LC08_L2SP_045028_20240624_20240708_02_T1_ST_B10_TIF",
-          url = "https://landsatlook.usgs.gov/data/LC08_L2SP_045028_20240624_20240708_02_T1_ST_B10.TIF?Expires=123"
+          downloadId = "dl_generic_1",
+          entityId = "NAIP_OR_2022_TILE100_B1_TIF",
+          url = "https://example.com/naip/m_45121_ne_10_060_20220715_B1.tif"
         ),
         list(
-          downloadId = "dl_4",
-          entityId = "L2SR_LC09_L2SP_045028_20240702_20240703_02_T1_SR_B3_TIF",
-          url = "https://landsatlook.usgs.gov/data/LC09_L2SP_045028_20240702_20240703_02_T1_SR_B3.TIF?Expires=123"
+          downloadId = "dl_generic_2",
+          entityId = "NAIP_OR_2022_TILE100_B2_TIF",
+          url = "https://example.com/naip/m_45121_ne_10_060_20220715_B2.tif"
         )
       )
     )
   )
 
-  urls <- m2m_cloud_urls(mock_dl_resp, bands = c("SR_B3", "SR_B5"))
-
-  # 4 assets across 2 scenes -> 2 scene entries
-  expect_type(urls, "list")
+  urls <- m2m_cloud_urls(mock_dl_resp)
   expect_length(urls, 2L)
   expect_named(
     urls,
     c(
-      "LC08_L2SP_045028_20240624_20240708_02_T1",
-      "LC09_L2SP_045028_20240702_20240703_02_T1"
+      "LE07_L2SP_045028_20050710_20200914_02_T1",
+      "NAIP_OR_2022_TILE100"
     ),
     ignore.order = TRUE
   )
-
-  # Check that scene 1 grouped both B3 and B5 while filtering out ST_B10
-  scene_1 <- urls[["LC08_L2SP_045028_20240624_20240708_02_T1"]]
-  expect_length(scene_1, 2L)
-  expect_true(any(grepl("SR_B3", names(scene_1))))
-  expect_true(any(grepl("SR_B5", names(scene_1))))
-  expect_false(any(grepl("ST_B10", names(scene_1))))
-  expect_true(all(startsWith(scene_1, "/vsicurl/https://")))
+  expect_length(urls[["LE07_L2SP_045028_20050710_20200914_02_T1"]], 2L)
+  expect_length(urls[["NAIP_OR_2022_TILE100"]], 2L)
 })
+
 
 test_that("m2m_cloud_urls warns when downloads are still preparing", {
   mock_prep_resp <- mock_m2m_resp(

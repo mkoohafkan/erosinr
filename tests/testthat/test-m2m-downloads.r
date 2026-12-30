@@ -111,3 +111,46 @@ test_that("m2m_plan_update processes newly available pending items", {
     "downloads/LC08_002.zip"
   )
 })
+
+test_that("m2m_download_plan infers extensions from URLs and diverse downloadSystems", {
+  cfg <- m2m_config(download_dir = "downloads")
+  products <- list(
+    list(
+      id = "prod_tar",
+      entityId = "scene_tar",
+      displayId = "LE07_001",
+      downloadSystem = "folder"
+    ),
+    list(
+      id = "prod_tif",
+      entityId = "scene_srtm",
+      displayId = "SRTM_N45W122",
+      downloadSystem = "unknown_sys"
+    )
+  )
+
+  mock_resp <- mock_m2m_resp(
+    data = list(
+      availableDownloads = list(
+        list(
+          downloadId = "dl_1",
+          entityId = "scene_tar",
+          productId = "prod_tar",
+          url = "https://example.com/stream?id=123"
+        ),
+        list(
+          downloadId = "dl_2",
+          entityId = "scene_srtm",
+          productId = "prod_tif",
+          url = "https://example.com/data/n45_w122_1arc_v3.tif?token=abc"
+        )
+      ),
+      preparingDownloads = list()
+    ),
+    request = list(label = "multi-format-test")
+  )
+
+  plan <- m2m_download_plan(mock_resp, products, cfg)
+  expect_equal(plan$ready[[1L]]$path, "downloads/LE07_001.tar")
+  expect_equal(plan$ready[[2L]]$path, "downloads/SRTM_N45W122.tif")
+})

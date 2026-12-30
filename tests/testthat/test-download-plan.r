@@ -49,27 +49,50 @@ test_that("m2m_plan_complete separates active file transfers from failures", {
   unlink(tmp_file)
 })
 
-test_that("m2m_plan_reconcile moves verified paths to completed", {
+test_that("m2m_plan_reconcile autonomously moves existing non-empty files to completed", {
   cfg <- m2m_config(download_dir = tempdir())
 
-  # Create a real file on disk to simulate pre-existing data
-  tmp_file <- tempfile(tmpdir = tempdir())
-  file.create(tmp_file)
-  filename <- basename(tmp_file)
+  # 1. Create a non-empty file on disk
+  tmp_existing <- tempfile(tmpdir = tempdir(), fileext = ".zip")
+  writeChar("verified_archive_bytes", tmp_existing)
 
-  job <- m2m_download_job("https://example.com/file.zip", filename, cfg)
+  # 2. Create an empty (0-byte) file on disk (should NOT reconcile)
+  tmp_empty <- tempfile(tmpdir = tempdir(), fileext = ".zip")
+  file.create(tmp_empty)
+
+  job_existing <- m2m_download_job(
+    "https://example.com/1.zip",
+    basename(tmp_existing),
+    cfg
+  )
+  job_empty <- m2m_download_job(
+    "https://example.com/2.zip",
+    basename(tmp_empty),
+    cfg
+  )
+  job_missing <- m2m_download_job(
+    "https://example.com/3.zip",
+    "missing_file.zip",
+    cfg
+  )
+
   plan <- new_download_plan(
-    ready = list(job),
+    ready = list(job_existing, job_empty, job_missing),
     pending = list(),
     completed = list()
   )
 
-  # Reconcile plan against the verified path list
-  updated_plan <- m2m_plan_reconcile(plan, tmp_file)
-  expect_length(updated_plan$ready, 0L)
+  # Reconcile using only the plan itself
+  updated_plan <- m2m_plan_reconcile(plan)
   expect_length(updated_plan$completed, 1L)
-  expect_true(updated_plan$completed[[1]][["reconciled"]])
+  expect_true(updated_plan$completed[[1L]][["reconciled"]])
+  expect_equal(
+    updated_plan$completed[[1L]][["path"]],
+    job_existing$path
+  )
 
-  # Clean up
-  unlink(tmp_file)
+  # Empty and missing files remain in ready
+  expect_length(updated_plan$ready, 2L)
+
+  unlink(c(tmp_existing, tmp_empty))
 })
