@@ -1,15 +1,15 @@
-# erosinr coverage - 69.48%
+# erosinr coverage - 70.10%
 
 | File | Lines | Covered | Coverage |
 | --- | ---: | ---: | ---: |
 | [R/config.r](#rconfigr) | 25 | 10 | 40.00% |
 | [R/download-plan.r](#rdownload-planr) | 103 | 81 | 78.64% |
-| [R/m2m-cloud.r](#rm2m-cloudr) | 83 | 63 | 75.90% |
-| [R/m2m-core.r](#rm2m-corer) | 49 | 30 | 61.22% |
+| [R/m2m-cloud.r](#rm2m-cloudr) | 90 | 71 | 78.89% |
+| [R/m2m-core.r](#rm2m-corer) | 34 | 20 | 58.82% |
 | [R/m2m-downloads.r](#rm2m-downloadsr) | 211 | 143 | 67.77% |
 | [R/m2m-scenes.r](#rm2m-scenesr) | 76 | 49 | 64.47% |
 | [R/utils.r](#rutilsr) | 33 | 27 | 81.82% |
-| Total | 580 | 403 | 69.48% |
+| Total | 572 | 401 | 70.10% |
 
 ## R/config.r
 
@@ -254,7 +254,7 @@
 | 154 | 9x | `job <- list(` |
 | 155 | 9x | `download_id = download_id,` |
 | 156 | 9x | `request = httr2::request(url) \|>` |
-| 157 | 9x | `m2m_config_apply(config),` |
+| 157 | 9x | `httr2::req_user_agent(config$user_agent),` |
 | 158 | 9x | `path = file.path(download_dir, filename)` |
 | 159 |  | `)` |
 | 160 |  |  |
@@ -522,7 +522,7 @@
 | 147 |  | *`#' grouped by parent scene ID.`* |
 | 148 |  | *`#'`* |
 | 149 |  | *``#' @param resp An `httr2_response` from performing a request built by``* |
-| 150 |  | *`#'   [m2m_cloud_request()].`* |
+| 150 |  | *`#'   [m2m_cloud_request()] or [m2m_retrieve_downloads()].`* |
 | 151 |  | *`#' @param bands Optional character vector of band suffixes/patterns to keep`* |
 | 152 |  | *``#'   (e.g., `c("SR_B3", "SR_B5")`). If `NULL`, returns all available band files.``* |
 | 153 |  | *`#'`* |
@@ -530,192 +530,166 @@
 | 155 |  | *``#'   each element contains `/vsicurl/` prefix-adjusted URLs for that scene.``* |
 | 156 |  | *`#' @export`* |
 | 157 |  | `m2m_cloud_urls <- function(resp, bands = NULL) {` |
-| 158 | 1x | `data <- m2m_data(resp)` |
-| 159 | 1x | `downloads <- data[["availableDownloads"]]` |
+| 158 | 2x | `data <- m2m_data(resp)` |
+| 159 | 2x | `downloads <- data[["availableDownloads"]]` |
 | 160 |  |  |
-| 161 | 1x | `if (is.null(downloads) \|\| length(downloads) == 0L) {` |
-| **162** | **!** | **`return(list())`** |
-| 163 |  | `}` |
-| 164 |  |  |
-| 165 |  | *`# Extract raw URLs and clean filenames`* |
-| 166 | 1x | `records <- purrr::map(downloads, function(dl) {` |
-| 167 | 4x | `url <- nonempty_string(dl[["url"]], "download URL")` |
-| 168 | 4x | `filename <- basename(sub("[?#].*$", "", url))` |
-| 169 | 4x | `scene_id <- derive_parent_scene_id(filename, dl[["entityId"]])` |
-| 170 |  |  |
-| 171 | 4x | `list(` |
-| 172 | 4x | `scene_id = scene_id,` |
-| 173 | 4x | `filename = filename,` |
-| 174 | 4x | `url = paste0("/vsicurl/", url)` |
-| 175 |  | `)` |
-| 176 |  | `})` |
-| 177 |  |  |
-| 178 |  | *`# Optional filtering by band pattern in the filename (e.g. "SR_B3", "SR_B5")`* |
-| 179 | 1x | `if (!is.null(bands) && length(bands) > 0L) {` |
-| **180** | **!** | **`pattern <- paste(bands, collapse = "\|")`** |
-| **181** | **!** | **`records <- purrr::keep(records, function(rec) {`** |
-| **182** | **!** | **`grepl(pattern, rec$filename, ignore.case = TRUE)`** |
-| 183 |  | `})` |
-| 184 |  | `}` |
-| 185 |  |  |
-| 186 | 1x | `if (length(records) == 0L) {` |
-| **187** | **!** | **`return(list())`** |
-| 188 |  | `}` |
-| 189 |  |  |
-| 190 |  | *`# Group by scene_id`* |
-| 191 | 1x | `group_keys <- purrr::map_chr(records, "scene_id")` |
-| 192 | 1x | `split(records, group_keys) \|>` |
-| 193 | 1x | `purrr::map(function(scene_records) {` |
-| 194 | 2x | `urls <- purrr::map_chr(scene_records, "url")` |
-| 195 | 2x | `names(urls) <- purrr::map_chr(scene_records, "filename")` |
-| 196 | 2x | `urls` |
-| 197 |  | `})` |
-| 198 |  | `}` |
+| 161 | 2x | `if (is.null(downloads) \|\| length(downloads) == 0L) {` |
+| 162 | 1x | `prep_count <- length(data[["preparingDownloads"]])` |
+| 163 | 1x | `if (prep_count > 0L) {` |
+| 164 | 1x | `warning(` |
+| 165 | 1x | `prep_count,` |
+| 166 | 1x | `" download(s) are still in preparingDownloads. ",` |
+| 167 | 1x | `"Use m2m_retrieve_downloads() to poll until they are available.",` |
+| 168 | 1x | `call. = FALSE` |
+| 169 |  | `)` |
+| 170 |  | `}` |
+| 171 | 1x | `return(list())` |
+| 172 |  | `}` |
+| 173 |  |  |
+| 174 |  | *`# Extract raw URLs and clean filenames`* |
+| 175 | 1x | `records <- purrr::map(downloads, function(dl) {` |
+| 176 | 4x | `url <- nonempty_string(dl[["url"]], "download URL")` |
+| 177 | 4x | `filename <- basename(sub("[?#].*$", "", url))` |
+| 178 | 4x | `scene_id <- derive_parent_scene_id(filename, dl[["entityId"]])` |
+| 179 |  |  |
+| 180 | 4x | `list(` |
+| 181 | 4x | `scene_id = scene_id,` |
+| 182 | 4x | `filename = filename,` |
+| 183 | 4x | `url = paste0("/vsicurl/", url)` |
+| 184 |  | `)` |
+| 185 |  | `})` |
+| 186 |  |  |
+| 187 |  | *`# Optional filtering by band pattern in the filename (e.g. "SR_B3", "SR_B5")`* |
+| 188 | 1x | `if (!is.null(bands) && length(bands) > 0L) {` |
+| **189** | **!** | **`pattern <- paste(bands, collapse = "\|")`** |
+| **190** | **!** | **`records <- purrr::keep(records, function(rec) {`** |
+| **191** | **!** | **`grepl(pattern, rec$filename, ignore.case = TRUE)`** |
+| 192 |  | `})` |
+| 193 |  | `}` |
+| 194 |  |  |
+| 195 | 1x | `if (length(records) == 0L) {` |
+| **196** | **!** | **`return(list())`** |
+| 197 |  | `}` |
+| 198 |  |  |
+| 199 |  | *`# Group by scene_id`* |
+| 200 | 1x | `group_keys <- purrr::map_chr(records, "scene_id")` |
+| 201 | 1x | `split(records, group_keys) \|>` |
+| 202 | 1x | `purrr::map(function(scene_records) {` |
+| 203 | 2x | `urls <- purrr::map_chr(scene_records, "url")` |
+| 204 | 2x | `names(urls) <- purrr::map_chr(scene_records, "filename")` |
+| 205 | 2x | `urls` |
+| 206 |  | `})` |
+| 207 |  | `}` |
 
 ## R/m2m-core.r
 
 | Line | Coverage | Source |
 | ---: | :--- | :--- |
-| 1 |  | *`#' Apply configuration settings to an M2M request`* |
+| 1 |  | *`#' Build a USGS M2M API request`* |
 | 2 |  | *`#'`* |
-| 3 |  | *``#' @param req An `httr2_request` object.``* |
-| 4 |  | *`#' @param config Configuration object.`* |
-| 5 |  | *`#' @param endpoint Character scalar API endpoint.`* |
-| 6 |  | *`#'`* |
-| 7 |  | *``#' @return An updated `httr2_request` object.``* |
-| 8 |  | *`#' @noRd`* |
-| 9 |  | `m2m_config_apply <- function(req, config, endpoint = NULL) {` |
-| 10 |  | *`# Apply general httr2 request settings`* |
-| 11 | 18x | `req <- req \|>` |
-| 12 | 18x | `httr2::req_user_agent(config$user_agent) \|>` |
-| 13 | 18x | `httr2::req_timeout(config$timeout_seconds) \|>` |
-| 14 | 18x | `httr2::req_retry(` |
-| 15 | 18x | `max_tries = config$max_api_tries,` |
-| 16 | 18x | `max_seconds = config$max_api_wait_seconds` |
-| 17 |  | `)` |
-| 18 |  |  |
-| 19 |  | *`# Apply body parameters based on the endpoint`* |
-| 20 | 17x | `if (!is.null(endpoint)) {` |
-| 21 | 8x | `if (endpoint == "login-token") {` |
-| **22** | **!** | **`req <- httr2::req_body_json_modify(`** |
-| **23** | **!** | **`req,`** |
-| **24** | **!** | **`catalogId = config$catalog_id`** |
-| 25 |  | `)` |
-| 26 | 8x | `} else if (endpoint == "dataset-search") {` |
-| **27** | **!** | **`req <- httr2::req_body_json_modify(`** |
-| **28** | **!** | **`req,`** |
-| **29** | **!** | **`catalog = config$catalog_id`** |
-| 30 |  | `)` |
-| 31 |  | `}` |
-| 32 |  | `}` |
-| 33 |  |  |
-| 34 | 17x | `req` |
-| 35 |  | `}` |
-| 36 |  |  |
-| 37 |  | *`#' Build a USGS M2M API request`* |
-| 38 |  | *`#'`* |
-| 39 |  | *`#' @param endpoint Relative M2M API endpoint path (no leading slash).`* |
-| 40 |  | *`#' @param body Named list serialized as a JSON request body.`* |
-| 41 |  | *`#' @param session Optional M2M session token from [m2m_login()].`* |
-| 42 |  | *`#' @param config Configuration object from [m2m_config()].`* |
-| 43 |  | *`#'`* |
-| 44 |  | *`#' @return An [httr2::request()] object.`* |
-| 45 |  | *`#' @export`* |
-| 46 |  | `m2m_request <- function(` |
-| 47 |  | `endpoint,` |
-| 48 |  | `body,` |
-| 49 |  | `session = NULL,` |
-| 50 |  | `config = m2m_config()` |
-| 51 |  | `) {` |
-| 52 | 9x | `req <- httr2::request(api_endpoint_url(` |
-| 53 | 9x | `endpoint,` |
-| 54 | 9x | `config,` |
-| 55 | 9x | `"m2m.cr.usgs.gov"` |
-| 56 |  | `)) \|>` |
-| 57 | 9x | `httr2::req_body_json(body, auto_unbox = TRUE) \|>` |
-| 58 | 9x | `m2m_config_apply(config, endpoint)` |
-| 59 |  |  |
-| 60 | 8x | `if (!is.null(session)) {` |
-| 61 | 7x | `req <- httr2::req_headers_redacted(req, "X-Auth-Token" = session)` |
-| 62 |  | `}` |
-| 63 |  |  |
-| 64 | 8x | `req` |
-| 65 |  | `}` |
-| 66 |  |  |
-| 67 |  | *`#' Extract data from an M2M API response`* |
-| 68 |  | *`#'`* |
-| 69 |  | *``#' Validates HTTP status and checks the M2M response envelope for `errorCode`.``* |
-| 70 |  | *``#' A successful M2M response may return `NULL` data (for example, `logout`).``* |
-| 71 |  | *`#'`* |
-| 72 |  | *``#' @param resp An `httr2_response` object returned by performing an M2M request.``* |
-| 73 |  | *`#'`* |
-| 74 |  | *``#' @return The `data` element of the decoded JSON response envelope.``* |
-| 75 |  | *`#' @export`* |
-| 76 |  | `m2m_data <- function(resp) {` |
-| 77 | 18x | `httr2::resp_check_status(resp)` |
-| 78 | 18x | `envelope <- httr2::resp_body_json(resp, simplifyVector = FALSE)` |
-| 79 |  |  |
-| 80 | 18x | `if (!is.null(envelope[["errorCode"]])) {` |
-| 81 | 1x | `detail <- envelope[["errorMessage"]]` |
-| 82 | 1x | `if (is.null(detail)) {` |
-| **83** | **!** | **`detail <- "No error message supplied."`** |
-| 84 |  | `}` |
-| 85 | 1x | `stop(` |
-| 86 | 1x | `"M2M error ",` |
-| 87 | 1x | `envelope[["errorCode"]],` |
-| 88 |  | `": ",` |
-| 89 | 1x | `detail,` |
-| 90 | 1x | `call. = FALSE` |
-| 91 |  | `)` |
-| 92 |  | `}` |
-| 93 |  |  |
-| 94 | 17x | `envelope[["data"]]` |
-| 95 |  | `}` |
-| 96 |  |  |
-| 97 |  | *`#' Build an M2M login-token request`* |
-| 98 |  | *`#'`* |
-| 99 |  | *``#' Reads credentials from the `USGS_M2M_USERNAME` and `USGS_M2M_TOKEN```* |
-| 100 |  | *`#' environment variables. Do not serialize the returned request to disk.`* |
-| 101 |  | *`#'`* |
-| 102 |  | *`#' @inheritParams m2m_request`* |
-| 103 |  | *`#'`* |
-| 104 |  | *`#' @return An [httr2::request()] object.`* |
-| 105 |  | *`#' @export`* |
-| 106 |  | `m2m_login <- function(config = m2m_config()) {` |
-| **107** | **!** | **`m2m_request(`** |
-| **108** | **!** | **`endpoint = "login-token",`** |
-| **109** | **!** | **`body = list(`** |
-| **110** | **!** | **`username = m2m_username(),`** |
-| **111** | **!** | **`token = m2m_token()`** |
-| 112 |  | `),` |
-| **113** | **!** | **`config = config`** |
-| 114 |  | `)` |
-| 115 |  | `}` |
-| 116 |  |  |
-| 117 |  | *`#' Build an M2M logout request`* |
-| 118 |  | *`#'`* |
-| 119 |  | *`#' @inheritParams m2m_request`* |
-| 120 |  | *`#'`* |
-| 121 |  | *`#' @return An [httr2::request()] object.`* |
-| 122 |  | *`#' @export`* |
-| 123 |  | `m2m_logout <- function(session, config = m2m_config()) {` |
-| **124** | **!** | **`m2m_request("logout", list(), session = session, config = config)`** |
-| 125 |  | `}` |
-| 126 |  |  |
-| 127 |  | *`#' Build an M2M dataset-search request`* |
-| 128 |  | *`#'`* |
-| 129 |  | *`#' @inheritParams m2m_request`* |
-| 130 |  | *`#'`* |
-| 131 |  | *`#' @return An [httr2::request()] object.`* |
-| 132 |  | *`#' @export`* |
-| 133 |  | `m2m_search_datasets <- function(session, config = m2m_config()) {` |
-| **134** | **!** | **`m2m_request(`** |
-| **135** | **!** | **`endpoint = "dataset-search",`** |
-| **136** | **!** | **`body = list(),`** |
-| **137** | **!** | **`session = session,`** |
-| **138** | **!** | **`config = config`** |
-| 139 |  | `)` |
-| 140 |  | `}` |
+| 3 |  | *`#' @param endpoint Relative M2M API endpoint path (no leading slash).`* |
+| 4 |  | *`#' @param body Named list serialized as a JSON request body.`* |
+| 5 |  | *`#' @param session Optional M2M session token from [m2m_login()].`* |
+| 6 |  | *`#' @param config Configuration object from [m2m_config()].`* |
+| 7 |  | *`#'`* |
+| 8 |  | *`#' @return An [httr2::request()] object.`* |
+| 9 |  | *`#' @export`* |
+| 10 |  | `m2m_request <- function(` |
+| 11 |  | `endpoint,` |
+| 12 |  | `body,` |
+| 13 |  | `session = NULL,` |
+| 14 |  | `config = m2m_config()` |
+| 15 |  | `) {` |
+| 16 | 9x | `req <- httr2::request(api_endpoint_url(` |
+| 17 | 9x | `endpoint,` |
+| 18 | 9x | `config,` |
+| 19 | 9x | `"m2m.cr.usgs.gov"` |
+| 20 |  | `)) \|>` |
+| 21 | 9x | `httr2::req_user_agent(config$user_agent) \|>` |
+| 22 | 9x | `httr2::req_body_json(body, auto_unbox = TRUE)` |
+| 23 |  |  |
+| 24 | 8x | `if (!is.null(session)) {` |
+| 25 | 7x | `req <- httr2::req_headers_redacted(req, "X-Auth-Token" = session)` |
+| 26 |  | `}` |
+| 27 |  |  |
+| 28 | 8x | `req` |
+| 29 |  | `}` |
+| 30 |  |  |
+| 31 |  | *`#' Extract data from an M2M API response`* |
+| 32 |  | *`#'`* |
+| 33 |  | *``#' Validates HTTP status and checks the M2M response envelope for `errorCode`.``* |
+| 34 |  | *``#' A successful M2M response may return `NULL` data (for example, `logout`).``* |
+| 35 |  | *`#'`* |
+| 36 |  | *``#' @param resp An `httr2_response` object returned by performing an M2M request.``* |
+| 37 |  | *`#'`* |
+| 38 |  | *``#' @return The `data` element of the decoded JSON response envelope.``* |
+| 39 |  | *`#' @export`* |
+| 40 |  | `m2m_data <- function(resp) {` |
+| 41 | 19x | `httr2::resp_check_status(resp)` |
+| 42 | 19x | `envelope <- httr2::resp_body_json(resp, simplifyVector = FALSE)` |
+| 43 |  |  |
+| 44 | 19x | `if (!is.null(envelope[["errorCode"]])) {` |
+| 45 | 1x | `detail <- envelope[["errorMessage"]]` |
+| 46 | 1x | `if (is.null(detail)) {` |
+| **47** | **!** | **`detail <- "No error message supplied."`** |
+| 48 |  | `}` |
+| 49 | 1x | `stop(` |
+| 50 | 1x | `"M2M error ",` |
+| 51 | 1x | `envelope[["errorCode"]],` |
+| 52 |  | `": ",` |
+| 53 | 1x | `detail,` |
+| 54 | 1x | `call. = FALSE` |
+| 55 |  | `)` |
+| 56 |  | `}` |
+| 57 |  |  |
+| 58 | 18x | `envelope[["data"]]` |
+| 59 |  | `}` |
+| 60 |  |  |
+| 61 |  | *`#' Build an M2M login-token request`* |
+| 62 |  | *`#'`* |
+| 63 |  | *``#' Reads credentials from the `USGS_M2M_USERNAME` and `USGS_M2M_TOKEN```* |
+| 64 |  | *`#' environment variables. Do not serialize the returned request to disk.`* |
+| 65 |  | *`#'`* |
+| 66 |  | *`#' @inheritParams m2m_request`* |
+| 67 |  | *`#'`* |
+| 68 |  | *`#' @return An [httr2::request()] object.`* |
+| 69 |  | *`#' @export`* |
+| 70 |  | `m2m_login <- function(config = m2m_config()) {` |
+| **71** | **!** | **`m2m_request(`** |
+| **72** | **!** | **`endpoint = "login-token",`** |
+| **73** | **!** | **`body = list(`** |
+| **74** | **!** | **`username = m2m_username(),`** |
+| **75** | **!** | **`token = m2m_token(),`** |
+| **76** | **!** | **`catalogId = "EE"`** |
+| 77 |  | `),` |
+| **78** | **!** | **`config = config`** |
+| 79 |  | `)` |
+| 80 |  | `}` |
+| 81 |  |  |
+| 82 |  | *`#' Build an M2M logout request`* |
+| 83 |  | *`#'`* |
+| 84 |  | *`#' @inheritParams m2m_request`* |
+| 85 |  | *`#'`* |
+| 86 |  | *`#' @return An [httr2::request()] object.`* |
+| 87 |  | *`#' @export`* |
+| 88 |  | `m2m_logout <- function(session, config = m2m_config()) {` |
+| **89** | **!** | **`m2m_request("logout", list(), session = session, config = config)`** |
+| 90 |  | `}` |
+| 91 |  |  |
+| 92 |  | *`#' Build an M2M dataset-search request`* |
+| 93 |  | *`#'`* |
+| 94 |  | *`#' @inheritParams m2m_request`* |
+| 95 |  | *`#'`* |
+| 96 |  | *`#' @return An [httr2::request()] object.`* |
+| 97 |  | *`#' @export`* |
+| 98 |  | `m2m_search_datasets <- function(session, config = m2m_config()) {` |
+| **99** | **!** | **`m2m_request(`** |
+| **100** | **!** | **`endpoint = "dataset-search",`** |
+| **101** | **!** | **`body = list(catalog = "EE"),`** |
+| **102** | **!** | **`session = session,`** |
+| **103** | **!** | **`config = config`** |
+| 104 |  | `)` |
+| 105 |  | `}` |
 
 ## R/m2m-downloads.r
 
