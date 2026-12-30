@@ -1,3 +1,39 @@
+#' Apply configuration settings to an M2M request
+#'
+#' @param req An `httr2_request` object.
+#' @param config Configuration object.
+#' @param endpoint Character scalar API endpoint.
+#'
+#' @return An updated `httr2_request` object.
+#' @noRd
+m2m_config_apply <- function(req, config, endpoint = NULL) {
+  # Apply general httr2 request settings
+  req <- req |>
+    httr2::req_user_agent(config$user_agent) |>
+    httr2::req_timeout(config$timeout_seconds) |>
+    httr2::req_retry(
+      max_tries = config$max_api_tries,
+      max_seconds = config$max_api_wait_seconds
+    )
+
+  # Apply body parameters based on the endpoint
+  if (!is.null(endpoint)) {
+    if (endpoint == "login-token") {
+      req <- httr2::req_body_json_modify(
+        req,
+        catalogId = config$catalog_id
+      )
+    } else if (endpoint == "dataset-search") {
+      req <- httr2::req_body_json_modify(
+        req,
+        catalog = config$catalog_id
+      )
+    }
+  }
+
+  req
+}
+
 #' Build a USGS M2M API request
 #'
 #' @param endpoint Relative M2M API endpoint path (no leading slash).
@@ -18,8 +54,8 @@ m2m_request <- function(
     config,
     "m2m.cr.usgs.gov"
   )) |>
-    httr2::req_user_agent(config$user_agent) |>
-    httr2::req_body_json(body, auto_unbox = TRUE)
+    httr2::req_body_json(body, auto_unbox = TRUE) |>
+    m2m_config_apply(config, endpoint)
 
   if (!is.null(session)) {
     req <- httr2::req_headers_redacted(req, "X-Auth-Token" = session)
@@ -72,8 +108,7 @@ m2m_login <- function(config = m2m_config()) {
     endpoint = "login-token",
     body = list(
       username = m2m_username(),
-      token = m2m_token(),
-      catalogId = "EE"
+      token = m2m_token()
     ),
     config = config
   )
@@ -98,7 +133,7 @@ m2m_logout <- function(session, config = m2m_config()) {
 m2m_search_datasets <- function(session, config = m2m_config()) {
   m2m_request(
     endpoint = "dataset-search",
-    body = list(catalog = "EE"),
+    body = list(),
     session = session,
     config = config
   )

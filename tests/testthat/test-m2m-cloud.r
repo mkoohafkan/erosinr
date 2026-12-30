@@ -99,19 +99,3 @@ test_that("m2m_cloud_urls groups non-Landsat 8/9 and generic secondary assets by
   expect_length(urls[["LE07_L2SP_045028_20050710_20200914_02_T1"]], 2L)
   expect_length(urls[["NAIP_OR_2022_TILE100"]], 2L)
 })
-
-
-test_that("m2m_cloud_urls warns when downloads are still preparing", {
-  mock_prep_resp <- mock_m2m_resp(
-    data = list(
-      availableDownloads = list(),
-      preparingDownloads = list(list(downloadId = "dl_pending_1"))
-    )
-  )
-
-  expect_warning(
-    urls <- m2m_cloud_urls(mock_prep_resp),
-    "1 download\\(s\\) are still in preparingDownloads"
-  )
-  expect_equal(urls, list())
-})

@@ -147,7 +147,7 @@ derive_parent_scene_id <- function(filename, entity_id = NULL) {
 #' grouped by parent scene ID.
 #'
 #' @param resp An `httr2_response` from performing a request built by
-#'   [m2m_cloud_request()] or [m2m_retrieve_downloads()].
+#'   [m2m_cloud_request()].
 #' @param bands Optional character vector of band suffixes/patterns to keep
 #'   (e.g., `c("SR_B3", "SR_B5")`). If `NULL`, returns all available band files.
 #'
@@ -159,15 +159,6 @@ m2m_cloud_urls <- function(resp, bands = NULL) {
   downloads <- data[["availableDownloads"]]
 
   if (is.null(downloads) || length(downloads) == 0L) {
-    prep_count <- length(data[["preparingDownloads"]])
-    if (prep_count > 0L) {
-      warning(
-        prep_count,
-        " download(s) are still in preparingDownloads. ",
-        "Use m2m_retrieve_downloads() to poll until they are available.",
-        call. = FALSE
-      )
-    }
     return(list())
   }
 

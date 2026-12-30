@@ -154,7 +154,7 @@ m2m_download_job <- function(
   job <- list(
     download_id = download_id,
     request = httr2::request(url) |>
-      httr2::req_user_agent(config$user_agent),
+      m2m_config_apply(config),
     path = file.path(download_dir, filename)
   )
 
