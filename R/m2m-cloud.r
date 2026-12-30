@@ -89,6 +89,57 @@ m2m_cloud_request <- function(
   )
 }
 
+#' Derive a parent scene identifier from a secondary download record
+#'
+#' Supports Landsat Collection 2 product IDs across all missions (Landsat 1-9)
+#' as well as general USGS datasets by stripping secondary band/file suffixes.
+#'
+#' @param filename Clean basename extracted from the download URL.
+#' @param entity_id Optional `entityId` from the download record.
+#' @return Character scalar parent scene identifier.
+#' @noRd
+derive_parent_scene_id <- function(filename, entity_id = NULL) {
+  # 1. Standard Landsat Collection 1 / 2 Product ID pattern (Landsat 1-9: LC, LE, LT, LM)
+  landsat_regex <- "^.*(L[CETM]0[1-9]_L[12][A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_0[12]_T[12]|L[CETM]0[1-9]_L[12][A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_0[12]_RT).*$"
+
+  if (grepl(landsat_regex, filename)) {
+    return(sub(landsat_regex, "\\1", filename))
+  }
+  if (
+    !is.null(entity_id) &&
+      nzchar(entity_id) &&
+      grepl(landsat_regex, entity_id)
+  ) {
+    return(sub(landsat_regex, "\\1", entity_id))
+  }
+
+  # 2. Generic secondary asset stripping on entityId (if present)
+  if (!is.null(entity_id) && nzchar(entity_id)) {
+    cleaned_entity <- entity_id
+    # Strip known M2M secondary prefixes (e.g., L2SR_, L2ST_, L1TP_)
+    cleaned_entity <- sub("^(L[12][A-Z]{2}_)", "", cleaned_entity)
+    # Strip trailing band/asset suffixes and format tokens (e.g., _SR_B3_TIF, _B10_TIF, _MTL_TXT)
+    cleaned_entity <- sub(
+      "_(SR_B[0-9A-Z]+|ST_B[0-9A-Z]+|QA_[A-Z0-9]+|B[0-9A-Z]+|MTL|ANG|MD5|THUMB)_[A-Z0-9]+$",
+      "",
+      cleaned_entity,
+      ignore.case = TRUE
+    )
+    if (nzchar(cleaned_entity)) {
+      return(cleaned_entity)
+    }
+  }
+
+  # 3. Fallback: strip extension and common band suffixes from filename
+  base_no_ext <- sub("\\.[A-Za-z0-9]+(\\.gz)?$", "", filename)
+  sub(
+    "_(SR_B[0-9A-Z]+|ST_B[0-9A-Z]+|QA_[A-Z0-9]+|B[0-9A-Z]+|MTL|ANG)$",
+    "",
+    base_no_ext,
+    ignore.case = TRUE
+  )
+}
+
 #' Extract streaming COG URLs from an M2M download response
 #'
 #' Extracts individual band file URLs from an M2M download-request or
@@ -124,21 +175,7 @@ m2m_cloud_urls <- function(resp, bands = NULL) {
   records <- purrr::map(downloads, function(dl) {
     url <- nonempty_string(dl[["url"]], "download URL")
     filename <- basename(sub("[?#].*$", "", url))
-
-    # Extract the core Landsat 8/9 Level-2 Product ID:
-    # e.g., LC08_L2SP_045028_20240624_20240708_02_T1
-    scene_id <- sub(
-      "^.*(LC0[89]_L2[A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_02_T[12]).*$",
-      "\\1",
-      filename
-    )
-    if (identical(scene_id, filename) && !is.null(dl[["entityId"]])) {
-      scene_id <- sub(
-        "^.*(LC0[89]_L2[A-Z]{2}_[0-9]{6}_[0-9]{8}_[0-9]{8}_02_T[12]).*$",
-        "\\1",
-        dl[["entityId"]]
-      )
-    }
+    scene_id <- derive_parent_scene_id(filename, dl[["entityId"]])
 
     list(
       scene_id = scene_id,
